@@ -183,13 +183,13 @@ export default function AdminPage() {
     setModalOpen(true);
   };
 
-  const handleCategoryChange = (nextCategory: string) => {
+  const applyCategoryTemplate = (nextCategory: string, force = false) => {
     const prevAutoDesc = getCategoryDescription(pCategory);
     const nextAutoDesc = getCategoryDescription(nextCategory);
     setPCategory(nextCategory);
 
-    if (!pDesc.trim() || pDesc.trim() === prevAutoDesc) {
-      setPDesc(nextAutoDesc);
+    if (force || !pDesc.trim() || pDesc.trim() === prevAutoDesc || !editingId) {
+      if (nextAutoDesc) setPDesc(nextAutoDesc);
     }
   };
 
@@ -222,7 +222,8 @@ export default function AdminPage() {
     const qtyNum = Math.max(1, Number(pPackQty) || 1);
     const unitLabel = qtyNum === 1 ? 'Unidad' : `Pack x ${qtyNum}`;
     const finalCategory = pCategory.trim() || 'Platos de sitio';
-    const finalDesc = pDesc.trim() || getCategoryDescription(finalCategory);
+    const autoDesc = getCategoryDescription(finalCategory);
+    const finalDesc = autoDesc || pDesc.trim();
 
     const payload = {
       name: pName.trim(),
@@ -773,18 +774,29 @@ export default function AdminPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">Categoría</label>
+                <select
+                  value={
+                    getCategoryDescription(pCategory) ? pCategory : '__custom__'
+                  }
+                  onChange={(e) => {
+                    if (e.target.value !== '__custom__') {
+                      applyCategoryTemplate(e.target.value, true);
+                    }
+                  }}
+                  className="mb-1.5 w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
+                >
+                  <option value="Platos de sitio">Platos de sitio</option>
+                  <option value="Portacubiertos">Portacubiertos</option>
+                  <option value="Servilletas">Servilletas</option>
+                  <option value="__custom__">Otra categoría</option>
+                </select>
                 <input
-                  list="product-categories"
                   value={pCategory}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  placeholder="Platos de sitio"
-                  className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
+                  onChange={(e) => applyCategoryTemplate(e.target.value, false)}
+                  onBlur={(e) => applyCategoryTemplate(e.target.value, true)}
+                  placeholder="Ej: Platos de sitio"
+                  className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-1.5 text-xs"
                 />
-                <datalist id="product-categories">
-                  <option value="Platos de sitio" />
-                  <option value="Portacubiertos" />
-                  <option value="Servilletas" />
-                </datalist>
               </div>
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">
