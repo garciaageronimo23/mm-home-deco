@@ -76,9 +76,6 @@ export default function HomePage() {
     bank_cbu: '',
   });
 
-  // Halo beige/arena cálido reactivo al mouse
-  const [pointer, setPointer] = useState({ x: 50, y: 12, active: false });
-
   // Carrito y modales
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -246,13 +243,6 @@ export default function HomePage() {
     [cart]
   );
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setPointer({ x, y, active: true });
-  };
-
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
@@ -358,8 +348,6 @@ export default function HomePage() {
   return (
     <div
       id="inicio"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setPointer((prev) => ({ ...prev, active: false }))}
       className="relative min-h-screen overflow-x-clip bg-[#F5EFE6] text-[#2B2623]"
     >
       <style jsx global>{`
@@ -390,16 +378,6 @@ export default function HomePage() {
           animation: modalRevealRight 380ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
         }
       `}</style>
-
-      {/* Halo beige cálido reactivo al mouse */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 transition-all duration-300 ease-out"
-        style={{
-          background: pointer.active
-            ? `radial-gradient(760px circle at ${pointer.x}% ${pointer.y}%, rgba(212,196,173,0.42), rgba(235,224,207,0.22) 45%, transparent 75%)`
-            : 'radial-gradient(920px circle at 50% 0%, rgba(235,224,207,0.35), transparent 65%)',
-        }}
-      />
 
       {/* Toast */}
       {toast && (
@@ -693,23 +671,23 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
-                  <PackageCheck className="h-4 w-4 text-[#2B2623]" />
-                  <span>
-                    <strong>Retiro:</strong> coordinamos día y horario sin costo adicional.
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
+                  <PackageCheck className="h-4 w-4 shrink-0 text-[#2B2623]" />
+                  <span className="truncate">
+                    <strong>Retiro:</strong> sin costo, a coordinar.
                   </span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
-                  <Truck className="h-4 w-4 text-[#2B2623]" />
-                  <span>
-                    <strong>Envío en Tucumán:</strong> entrega coordinada por toda la provincia.
+                <div className="flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
+                  <Truck className="h-4 w-4 shrink-0 text-[#2B2623]" />
+                  <span className="truncate">
+                    <strong>Tucumán:</strong> envío coordinado.
                   </span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
-                  <Globe className="h-4 w-4 text-[#2B2623]" />
-                  <span>
-                    <strong>Envíos al país:</strong> despacho por encomienda a todo Argentina.
+                <div className="flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
+                  <Globe className="h-4 w-4 shrink-0 text-[#2B2623]" />
+                  <span className="truncate">
+                    <strong>Al país:</strong> encomienda a todo el país.
                   </span>
                 </div>
               </div>
@@ -834,8 +812,6 @@ export default function HomePage() {
                           </div>
                         )}
 
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#2B2623]/40 via-[#2B2623]/10 to-transparent" />
-
                         <span className="absolute bottom-3 left-3 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-[0_8px_20px_-6px_rgba(43,38,35,0.35)] backdrop-blur-md">
                           {product.unit_label}
                         </span>
@@ -949,7 +925,6 @@ export default function HomePage() {
                     Sin foto
                   </div>
                 )}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#2B2623]/40 to-transparent" />
                 <span className="absolute bottom-4 left-4 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-sm backdrop-blur-md">
                   {detailProduct.unit_label}
                 </span>
