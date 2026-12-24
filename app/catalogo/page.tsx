@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase, Product, Settings } from '@/lib/supabase';
 import {
-  ArrowLeft,
   MessageCircle,
   ShoppingBag,
   Plus,
@@ -168,44 +167,53 @@ function CatalogoContent() {
 
   return (
     <div className="min-h-screen bg-[#F7F2EA] text-[#3A312A]">
-      {/* Header */}
+      {/* Header igual al de la página principal */}
       <header className="sticky top-0 z-30 border-b border-dotted border-[#C9B9A3] bg-[#F7F2EA]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-lg font-bold tracking-tight">
-              M
-            </div>
+            <img
+              src="/logo.png"
+              alt="María Medina Home & Deco"
+              className="h-11 w-11 rounded-full bg-white object-cover shadow-sm"
+            />
             <div className="leading-tight">
-              <p className="font-serif text-base tracking-wide">María Medina</p>
+              <p className="font-serif text-base tracking-wide text-[#3A312A]">
+                María Medina
+              </p>
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6B5D]">
                 Home &amp; Deco
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C9B9A3] bg-[#FCF9F4] px-4 py-2 text-xs uppercase tracking-wider text-[#6B5B4B] transition hover:border-[#3A312A] hover:text-[#3A312A]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Inicio
+          <nav className="hidden items-center gap-6 text-xs uppercase tracking-wider text-[#6B5B4B] md:flex">
+            <Link href="/#categorias" className="transition hover:text-[#3A312A]">
+              Categorías
             </Link>
+            <Link href="/#destacados" className="transition hover:text-[#3A312A]">
+              Destacados
+            </Link>
+            <Link href="/catalogo" className="font-medium text-[#3A312A] transition hover:opacity-75">
+              Catálogo
+            </Link>
+            <Link href="/#como-comprar" className="transition hover:text-[#3A312A]">
+              Cómo comprar
+            </Link>
+          </nav>
 
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-2 rounded-full border border-[#6B5B4B] bg-[#FCF9F4] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#3A312A] transition hover:bg-[#3A312A] hover:text-[#FCF9F4]"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span>Pedido</span>
-              {cartCount > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5B6B56] px-1 text-[10px] font-semibold text-white">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="relative inline-flex items-center gap-2 rounded-full border border-[#6B5B4B] bg-[#FCF9F4] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#3A312A] transition hover:bg-[#3A312A] hover:text-[#FCF9F4]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Pedido</span>
+            {cartCount > 0 && (
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5B6B56] px-1 text-[10px] font-semibold text-white">
+                {cartCount}
+              </span>
+            )}
+          </button>
         </div>
       </header>
 
@@ -330,9 +338,11 @@ function CatalogoContent() {
       <footer className="mt-12 border-t border-dotted border-[#C9B9A3] bg-[#EFE7DB] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:text-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-base font-bold text-[#3A312A]">
-              M
-            </div>
+            <img
+              src="/logo.png"
+              alt="María Medina Home & Deco"
+              className="h-9 w-9 rounded-full bg-white object-cover"
+            />
             <div className="leading-tight">
               <p className="font-serif text-sm tracking-wide text-[#3A312A]">María Medina</p>
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6B5D]">

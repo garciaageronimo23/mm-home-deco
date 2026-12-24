@@ -172,11 +172,13 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#F7F2EA] text-[#3A312A]">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-dotted border-[#C9B9A3] bg-[#F7F2EA]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-lg font-bold tracking-tight text-[#3A312A]">
-              M
-            </div>
+            <img
+              src="/logo.png"
+              alt="María Medina Home & Deco"
+              className="h-11 w-11 rounded-full bg-white object-cover shadow-sm"
+            />
             <div className="leading-tight">
               <p className="font-serif text-base tracking-wide text-[#3A312A]">
                 María Medina
@@ -218,13 +220,13 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Editorial con Logo en grande */}
+      {/* Hero Editorial con Logo oficial en grande */}
       <section className="relative overflow-hidden border-b border-dotted border-[#C9B9A3] bg-[#EFE7DB]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 md:grid-cols-12 md:py-24">
           <div className="md:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#C9B9A3] bg-[#FCF9F4] px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#6B5B4B]">
               <MapPin className="h-3 w-3" />
-              Yerba Buena, Tucumán · Envíos &amp; Retiros
+              Tucumán · Envíos &amp; Retiros
             </span>
 
             <h1 className="mt-5 font-serif text-4xl leading-tight tracking-tight text-[#3A312A] sm:text-5xl md:text-6xl">
@@ -259,21 +261,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Logo Protagonista */}
+          {/* Logo Oficial Protagonista */}
           <div className="flex justify-center md:col-span-5">
-            <div className="flex h-72 w-72 flex-col items-center justify-center rounded-full border border-dotted border-[#8C7A68] bg-[#FCF9F4] p-8 text-center shadow-sm sm:h-80 sm:w-80">
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#E2D6C5]">
-                <span className="font-serif text-6xl font-normal tracking-widest text-[#3A312A] sm:text-7xl">
-                  MM
-                </span>
-                <p className="mt-2 font-serif text-xl italic text-[#6B5B4B]">
-                  María Medina
-                </p>
-                <span className="my-3 h-px w-14 bg-[#C9B9A3]" />
-                <p className="text-[11px] uppercase tracking-[0.32em] text-[#7A6B5D]">
-                  Home &amp; Deco
-                </p>
-              </div>
+            <div className="flex h-72 w-72 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-sm sm:h-80 sm:w-80">
+              <img
+                src="/logo.png"
+                alt="Logo María Medina Home & Deco"
+                className="h-full w-full rounded-full object-contain"
+              />
             </div>
           </div>
         </div>
@@ -508,9 +503,11 @@ export default function HomePage() {
       <footer className="border-t border-dotted border-[#C9B9A3] bg-[#EFE7DB] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:text-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-base font-bold text-[#3A312A]">
-              M
-            </div>
+            <img
+              src="/logo.png"
+              alt="María Medina Home & Deco"
+              className="h-9 w-9 rounded-full bg-white object-cover"
+            />
             <div className="leading-tight">
               <p className="font-serif text-sm tracking-wide text-[#3A312A]">María Medina</p>
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6B5D]">
