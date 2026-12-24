@@ -335,7 +335,7 @@ export default function HomePage() {
           onError={() => setLogoBroken(true)}
           className={
             size === 'lg'
-              ? 'mx-auto h-28 w-auto max-w-[260px] object-contain drop-shadow-[0_10px_22px_rgba(43,38,35,0.18)] sm:h-32'
+              ? 'mx-auto h-36 w-auto max-w-[360px] object-contain drop-shadow-[0_12px_26px_rgba(43,38,35,0.2)] sm:h-44'
               : 'h-11 w-auto max-w-[120px] shrink-0 object-contain'
           }
         />
@@ -346,7 +346,7 @@ export default function HomePage() {
       <span
         className={
           size === 'lg'
-            ? 'mx-auto inline-block font-serif text-4xl tracking-tight text-[#2B2623] sm:text-5xl'
+            ? 'mx-auto inline-block font-serif text-5xl tracking-tight text-[#2B2623] sm:text-6xl'
             : 'inline-block shrink-0 font-serif text-lg tracking-tight text-[#2B2623]'
         }
       >
