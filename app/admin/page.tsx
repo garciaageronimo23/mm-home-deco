@@ -17,6 +17,8 @@ import {
   Upload,
   ChevronDown,
   Search,
+  Sparkles,
+  CheckCircle2,
 } from 'lucide-react';
 
 type OrderItem = {
@@ -86,9 +88,10 @@ const getCategoryDescription = (category: string) => {
 };
 
 const SURFACE_CARD =
-  'rounded-2xl border border-[#1A1918]/10 bg-white/80 backdrop-blur-md shadow-[0_14px_34px_-16px_rgba(26,25,24,0.14)]';
+  'group relative overflow-hidden rounded-3xl border border-white/80 bg-white/78 backdrop-blur-xl shadow-[0_18px_44px_-18px_rgba(26,25,24,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-white hover:bg-white/95 hover:shadow-[0_28px_60px_-18px_rgba(26,25,24,0.32),inset_0_1px_0_rgba(255,255,255,1)]';
+
 const SURFACE_INPUT =
-  'rounded-xl border border-[#1A1918]/12 bg-[#F8F7F4]/80 px-3 py-2 text-sm text-[#1A1918] transition focus:border-[#1A1918]/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1A1918]/5';
+  'rounded-xl border border-[#1A1918]/14 bg-white/75 px-3 py-2 text-sm text-[#1A1918] shadow-[inset_0_1px_2px_rgba(26,25,24,0.05)] backdrop-blur-sm transition-all duration-200 focus:border-[#1A1918]/45 focus:bg-white focus:shadow-[0_8px_24px_-12px_rgba(26,25,24,0.25)] focus:outline-none focus:ring-4 focus:ring-[#1A1918]/8';
 
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
@@ -101,6 +104,12 @@ export default function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Fondo blanco animado / spotlight reactivo al mouse
+  const [pointer, setPointer] = useState({ x: 50, y: 18, active: false });
+
   const [settings, setSettings] = useState<Settings>({
     id: 1,
     whatsapp_number: '5493814012139',
@@ -124,8 +133,19 @@ export default function AdminPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [busyProductId, setBusyProductId] = useState<string | null>(null);
+  const [stockDrafts, setStockDrafts] = useState<Record<string, string>>({});
 
   const categoryMenuRef = useRef<HTMLDivElement>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -158,7 +178,14 @@ export default function AdminPage() {
       supabase.from('settings').select('*').eq('id', 1).single(),
     ]);
     if (prodErr) console.error('Error cargando productos:', prodErr);
-    if (prods) setProducts(prods);
+    if (prods) {
+      setProducts(prods);
+      const nextDrafts: Record<string, string> = {};
+      prods.forEach((p) => {
+        nextDrafts[p.id] = String(p.stock);
+      });
+      setStockDrafts(nextDrafts);
+    }
     if (ords) setOrders(ords as Order[]);
     if (set) setSettings(set);
   };
@@ -178,6 +205,14 @@ export default function AdminPage() {
     };
   }, [session]);
 
+  const categories = useMemo(() => {
+    const set = new Set<string>(['Todas', ...PRESET_CATEGORIES]);
+    products.forEach((p) => {
+      if (p.category) set.add(p.category);
+    });
+    return Array.from(set);
+  }, [products]);
+
   const stats = useMemo(() => {
     const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 5).length;
     const outOfStock = products.filter((p) => p.stock <= 0).length;
@@ -187,14 +222,24 @@ export default function AdminPage() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
+    return products.filter((p) => {
+      const matchesCat = categoryFilter === 'Todas' || p.category === categoryFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
         p.name.toLowerCase().includes(q) ||
         (p.category || '').toLowerCase().includes(q) ||
         (p.unit_label || '').toLowerCase().includes(q)
-    );
-  }, [products, searchQuery]);
+      );
+    });
+  }, [products, searchQuery, categoryFilter]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setPointer({ x, y, active: true });
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -286,6 +331,7 @@ export default function AdminPage() {
 
       const { data } = supabase.storage.from('productos').getPublicUrl(fileName);
       setPImage(data.publicUrl);
+      showToast('Foto subida');
     } finally {
       setUploading(false);
     }
@@ -327,16 +373,26 @@ export default function AdminPage() {
     }
 
     setModalOpen(false);
+    showToast(editingId ? 'Producto actualizado' : 'Producto creado');
     await loadAll();
   };
 
-  const adjustStock = async (p: Product, delta: number) => {
+  const setExactStock = async (p: Product, nextValue: number) => {
+    const nextStock = Math.max(0, Math.round(nextValue));
+    if (nextStock === p.stock) return;
     setBusyProductId(p.id);
-    const nextStock = Math.max(0, p.stock + delta);
     const { error } = await supabase.from('products').update({ stock: nextStock }).eq('id', p.id);
     setBusyProductId(null);
-    if (error) alert(`Error al actualizar stock: ${error.message}`);
-    else loadAll();
+    if (error) {
+      alert(`Error al actualizar stock: ${error.message}`);
+    } else {
+      showToast(`Stock de "${p.name}": ${nextStock}`);
+      loadAll();
+    }
+  };
+
+  const adjustStock = async (p: Product, delta: number) => {
+    await setExactStock(p, p.stock + delta);
   };
 
   const deleteProduct = async (id: string) => {
@@ -344,16 +400,22 @@ export default function AdminPage() {
     setBusyProductId(id);
     const { error } = await supabase.from('products').delete().eq('id', id);
     setBusyProductId(null);
-    if (error) alert(`Error al eliminar: ${error.message}`);
-    else loadAll();
+    if (error) {
+      alert(`Error al eliminar: ${error.message}`);
+    } else {
+      showToast('Producto eliminado');
+      loadAll();
+    }
   };
 
   const updateOrderStatus = async (order: Order, nextStatus: Order['status']) => {
     if (nextStatus === 'cancelado') {
       if (!confirm('¿Cancelar el pedido y reponer el stock automáticamente?')) return;
       await supabase.rpc('cancel_order_and_restock', { p_order_id: order.id });
+      showToast(`Pedido #${order.order_number} cancelado y repuesto`);
     } else {
       await supabase.from('orders').update({ status: nextStatus }).eq('id', order.id);
+      showToast(`Pedido #${order.order_number}: ${nextStatus}`);
     }
     loadAll();
   };
@@ -370,18 +432,40 @@ export default function AdminPage() {
       })
       .eq('id', 1);
     if (error) alert(`Error al guardar: ${error.message}`);
-    else alert('Configuración guardada.');
+    else showToast('Configuración guardada');
+  };
+
+  const renderStockBadge = (stock: number) => {
+    if (stock <= 0) {
+      return (
+        <span className="rounded-full border border-red-200 bg-red-50/90 px-2 py-0.5 text-[10px] font-medium text-red-700">
+          Sin stock
+        </span>
+      );
+    }
+    if (stock <= 5) {
+      return (
+        <span className="rounded-full border border-amber-200 bg-amber-50/90 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+          Bajo
+        </span>
+      );
+    }
+    return (
+      <span className="rounded-full border border-[#1A1918]/10 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-[#1A1918]">
+        OK
+      </span>
+    );
   };
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F2EE] p-6">
+      <div className="min-h-screen bg-[#F3F1ED] p-6">
         <div className="mx-auto max-w-6xl space-y-4">
-          <div className="h-16 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+          <div className="h-16 animate-pulse rounded-3xl bg-white/80 shadow-md" />
           <div className="grid grid-cols-3 gap-3">
-            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
-            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
-            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+            <div className="h-24 animate-pulse rounded-3xl bg-white/80 shadow-md" />
+            <div className="h-24 animate-pulse rounded-3xl bg-white/80 shadow-md" />
+            <div className="h-24 animate-pulse rounded-3xl bg-white/80 shadow-md" />
           </div>
         </div>
       </div>
@@ -390,12 +474,17 @@ export default function AdminPage() {
 
   if (!session) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F2EE] px-4">
-        <div className="pointer-events-none absolute -top-28 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-white/90 blur-3xl" />
-        <form
-          onSubmit={handleLogin}
-          className={`relative w-full max-w-sm p-8 ${SURFACE_CARD}`}
-        >
+      <div
+        onPointerMove={handlePointerMove}
+        className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F3F1ED] px-4"
+      >
+        <div
+          className="pointer-events-none fixed inset-0 transition-opacity duration-500"
+          style={{
+            background: `radial-gradient(640px circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.95), rgba(255,255,255,0.35) 45%, transparent 75%)`,
+          }}
+        />
+        <form onSubmit={handleLogin} className={`relative w-full max-w-sm p-8 ${SURFACE_CARD}`}>
           <div className="mb-6 text-center">
             <h1 className="font-serif text-2xl text-[#1A1918]">Panel de Stock</h1>
             <p className="mt-1 text-xs uppercase tracking-widest text-[#736F6A]">
@@ -403,7 +492,7 @@ export default function AdminPage() {
             </p>
           </div>
           {authError && (
-            <p className="mb-4 rounded-xl border border-red-200/80 bg-red-50/90 p-2.5 text-center text-xs text-red-700">
+            <p className="mb-4 rounded-xl border border-red-200 bg-red-50/95 p-2.5 text-center text-xs text-red-700">
               {authError}
             </p>
           )}
@@ -434,7 +523,7 @@ export default function AdminPage() {
             </div>
             <button
               type="submit"
-              className="mt-2 w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-widest text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.5)] transition hover:bg-[#32302D]"
+              className="mt-2 w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-widest text-white shadow-[0_14px_28px_-10px_rgba(26,25,24,0.55)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D] active:scale-[0.99]"
             >
               Ingresar
             </button>
@@ -452,16 +541,35 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#F4F2EE] text-[#1A1918]">
-      {/* Halo suave de fondo */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-gradient-to-b from-white/80 to-transparent" />
+    <div
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setPointer((prev) => ({ ...prev, active: false }))}
+      className="relative min-h-screen overflow-x-clip bg-[#F3F1ED] text-[#1A1918]"
+    >
+      {/* Fondo blanco translúcido animado que reacciona al mouse */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 transition-all duration-300 ease-out"
+        style={{
+          background: pointer.active
+            ? `radial-gradient(760px circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.96), rgba(255,255,255,0.52) 38%, rgba(255,255,255,0.12) 72%)`
+            : 'radial-gradient(900px circle at 50% 0%, rgba(255,255,255,0.92), rgba(255,255,255,0.2) 65%, transparent)',
+        }}
+      />
 
-      <header className="sticky top-0 z-30 border-b border-[#1A1918]/8 bg-white/75 backdrop-blur-md shadow-[0_4px_24px_-12px_rgba(26,25,24,0.12)]">
+      {/* Toast flotante */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-white/80 bg-[#1A1918]/92 px-4 py-2.5 text-xs font-medium text-white shadow-[0_18px_40px_-10px_rgba(26,25,24,0.55)] backdrop-blur-md">
+          <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+          {toast}
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/72 backdrop-blur-xl shadow-[0_10px_30px_-16px_rgba(26,25,24,0.22)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="shrink-0 rounded-full border border-[#1A1918]/12 bg-white/80 p-2 text-[#736F6A] shadow-xs transition hover:border-[#1A1918]/30 hover:text-[#1A1918]"
+              className="shrink-0 rounded-full border border-[#1A1918]/12 bg-white/85 p-2 text-[#736F6A] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:text-[#1A1918]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -472,7 +580,7 @@ export default function AdminPage() {
           </div>
           <button
             onClick={handleLogout}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#1A1918]/12 bg-white/80 px-3.5 py-1.5 text-xs text-[#1A1918] shadow-xs transition hover:border-[#1A1918]/30 hover:bg-white"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#1A1918]/12 bg-white/85 px-3.5 py-1.5 text-xs text-[#1A1918] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             Salir
@@ -480,24 +588,24 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <div className="relative mx-auto max-w-6xl px-4 py-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-6">
         {/* Métricas rápidas */}
         <div className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-4">
-          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+          <div className={`${SURFACE_CARD} px-3.5 py-3.5 sm:px-5 sm:py-4`}>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Catálogo</p>
-            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+            <p className="mt-1 font-serif text-2xl tabular-nums text-[#1A1918]">
               {products.length}
             </p>
           </div>
-          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+          <div className={`${SURFACE_CARD} px-3.5 py-3.5 sm:px-5 sm:py-4`}>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Bajo / Sin stock</p>
-            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+            <p className="mt-1 font-serif text-2xl tabular-nums text-[#1A1918]">
               {stats.lowStock + stats.outOfStock}
             </p>
           </div>
-          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+          <div className={`${SURFACE_CARD} px-3.5 py-3.5 sm:px-5 sm:py-4`}>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Pendientes</p>
-            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+            <p className="mt-1 font-serif text-2xl tabular-nums text-[#1A1918]">
               {stats.pendingOrders}
             </p>
           </div>
@@ -507,10 +615,10 @@ export default function AdminPage() {
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setTab('productos')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition duration-200 hover:-translate-y-0.5 ${
               tab === 'productos'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
-                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_12px_26px_-10px_rgba(26,25,24,0.55)]'
+                : 'border-white/80 bg-white/75 text-[#736F6A] shadow-sm backdrop-blur-md hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <Package className="h-4 w-4" />
@@ -518,10 +626,10 @@ export default function AdminPage() {
           </button>
           <button
             onClick={() => setTab('pedidos')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition duration-200 hover:-translate-y-0.5 ${
               tab === 'pedidos'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
-                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_12px_26px_-10px_rgba(26,25,24,0.55)]'
+                : 'border-white/80 bg-white/75 text-[#736F6A] shadow-sm backdrop-blur-md hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -529,10 +637,10 @@ export default function AdminPage() {
           </button>
           <button
             onClick={() => setTab('config')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition duration-200 hover:-translate-y-0.5 ${
               tab === 'config'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
-                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_12px_26px_-10px_rgba(26,25,24,0.55)]'
+                : 'border-white/80 bg-white/75 text-[#736F6A] shadow-sm backdrop-blur-md hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <SettingsIcon className="h-4 w-4" />
@@ -542,30 +650,50 @@ export default function AdminPage() {
 
         {tab === 'productos' && (
           <div>
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="relative flex-1 sm:max-w-xs">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#736F6A]" />
-                <input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar producto o categoría..."
-                  className={`w-full pl-9 ${SURFACE_INPUT} bg-white/80`}
-                />
+            <div className="mb-4 flex flex-col gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1 sm:max-w-xs">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#736F6A]" />
+                  <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar producto o categoría..."
+                    className={`w-full pl-9 ${SURFACE_INPUT}`}
+                  />
+                </div>
+                <button
+                  onClick={openNewProduct}
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_14px_30px_-10px_rgba(26,25,24,0.6)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D] active:scale-[0.99]"
+                >
+                  <Plus className="h-4 w-4" />
+                  Nuevo producto
+                </button>
               </div>
-              <button
-                onClick={openNewProduct}
-                className="flex items-center justify-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D]"
-              >
-                <Plus className="h-4 w-4" />
-                Nuevo producto
-              </button>
+
+              {/* Filtros rápidos por categoría */}
+              <div className="flex flex-wrap gap-1.5">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat)}
+                    className={`rounded-full border px-3 py-1 text-[11px] transition duration-200 hover:-translate-y-0.5 ${
+                      categoryFilter === cat
+                        ? 'border-[#1A1918] bg-[#1A1918]/90 text-white shadow-sm'
+                        : 'border-white/75 bg-white/65 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {filteredProducts.length === 0 ? (
               <div className={`${SURFACE_CARD} py-12 text-center text-sm text-[#736F6A]`}>
                 {products.length === 0
                   ? 'Todavía no hay productos cargados.'
-                  : 'No hay productos que coincidan con la búsqueda.'}
+                  : 'No hay productos que coincidan con el filtro.'}
               </div>
             ) : (
               <>
@@ -574,27 +702,27 @@ export default function AdminPage() {
                   {filteredProducts.map((p) => {
                     const isBusy = busyProductId === p.id;
                     return (
-                      <div
-                        key={p.id}
-                        className={`${SURFACE_CARD} p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-white/95`}
-                      >
+                      <div key={p.id} className={`${SURFACE_CARD} p-4`}>
                         <div className="flex items-start gap-3">
                           {p.image_url ? (
                             <img
                               src={p.image_url}
                               alt={p.name}
-                              className="h-14 w-14 shrink-0 rounded-xl border border-[#1A1918]/10 object-cover shadow-xs"
+                              className="h-14 w-14 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                               Sin foto
                             </div>
                           )}
 
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">
-                              {p.category}
-                            </p>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="truncate text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">
+                                {p.category}
+                              </p>
+                              {renderStockBadge(p.stock)}
+                            </div>
                             <h3 className="truncate font-serif text-base text-[#1A1918]">
                               {p.name}
                             </h3>
@@ -616,27 +744,32 @@ export default function AdminPage() {
                               disabled={isBusy}
                               onClick={() => adjustStock(p, -1)}
                               aria-label="Restar stock"
-                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-xs transition hover:scale-105 hover:border-[#1A1918]/35 disabled:opacity-50"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span
-                              className={`min-w-14 text-center text-xs font-semibold tabular-nums ${
-                                p.stock <= 0
-                                  ? 'text-red-600'
-                                  : p.stock <= 5
-                                  ? 'text-amber-700'
-                                  : 'text-[#1A1918]'
-                              }`}
-                            >
-                              {p.stock} packs
-                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              disabled={isBusy}
+                              value={stockDrafts[p.id] ?? String(p.stock)}
+                              onChange={(e) =>
+                                setStockDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))
+                              }
+                              onBlur={() => setExactStock(p, Number(stockDrafts[p.id] ?? p.stock))}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              className="w-14 rounded-lg border border-[#1A1918]/12 bg-white/90 px-1.5 py-1 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
+                            />
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => adjustStock(p, 1)}
                               aria-label="Sumar stock"
-                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-xs transition hover:scale-105 hover:border-[#1A1918]/35 disabled:opacity-50"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
@@ -647,7 +780,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => openEditProduct(p)}
-                            className="flex-1 rounded-full border border-[#1A1918]/12 bg-white/90 py-2 text-xs font-medium text-[#1A1918] transition hover:border-[#1A1918]/35"
+                            className="flex-1 rounded-full border border-[#1A1918]/12 bg-white/90 py-2 text-xs font-medium text-[#1A1918] shadow-xs transition hover:border-[#1A1918]/35 hover:bg-white"
                           >
                             Editar
                           </button>
@@ -669,7 +802,7 @@ export default function AdminPage() {
                 {/* Escritorio: tabla completa */}
                 <div className={`hidden overflow-hidden md:block ${SURFACE_CARD}`}>
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#1A1918]/8 bg-[#F8F7F4]/80 text-xs uppercase tracking-wider text-[#736F6A]">
+                    <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
                         <th className="px-4 py-3.5">Producto</th>
                         <th className="px-4 py-3.5">Categoría</th>
@@ -682,17 +815,20 @@ export default function AdminPage() {
                       {filteredProducts.map((p) => {
                         const isBusy = busyProductId === p.id;
                         return (
-                          <tr key={p.id} className="transition hover:bg-white/70">
+                          <tr
+                            key={p.id}
+                            className="transition-colors duration-200 hover:bg-white/85"
+                          >
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
                                 {p.image_url ? (
                                   <img
                                     src={p.image_url}
                                     alt={p.name}
-                                    className="h-10 w-10 rounded-xl border border-[#1A1918]/10 object-cover shadow-2xs"
+                                    className="h-11 w-11 rounded-xl border border-white/80 object-cover shadow-sm transition duration-300 group-hover:scale-105"
                                   />
                                 ) : (
-                                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                                     Sin foto
                                   </div>
                                 )}
@@ -702,36 +838,49 @@ export default function AdminPage() {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-xs text-[#736F6A]">{p.category}</td>
+                            <td className="px-4 py-3 text-xs text-[#736F6A]">
+                              <div className="flex items-center gap-2">
+                                <span>{p.category}</span>
+                                {renderStockBadge(p.stock)}
+                              </div>
+                            </td>
                             <td className="px-4 py-3 font-medium tabular-nums text-[#1A1918]">
                               {formatPrice(p.price)}
                             </td>
                             <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => adjustStock(p, -1)}
-                                  className="rounded-full border border-[#1A1918]/12 bg-white/80 p-1 transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                                  className="rounded-full border border-[#1A1918]/12 bg-white/85 p-1 transition hover:scale-105 hover:border-[#1A1918]/35 disabled:opacity-50"
                                 >
                                   <Minus className="h-3 w-3" />
                                 </button>
-                                <span
-                                  className={`min-w-8 text-center font-semibold tabular-nums ${
-                                    p.stock <= 0
-                                      ? 'text-red-600'
-                                      : p.stock <= 5
-                                      ? 'text-amber-700'
-                                      : 'text-[#1A1918]'
-                                  }`}
-                                >
-                                  {p.stock}
-                                </span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  disabled={isBusy}
+                                  value={stockDrafts[p.id] ?? String(p.stock)}
+                                  onChange={(e) =>
+                                    setStockDrafts((prev) => ({
+                                      ...prev,
+                                      [p.id]: e.target.value,
+                                    }))
+                                  }
+                                  onBlur={() =>
+                                    setExactStock(p, Number(stockDrafts[p.id] ?? p.stock))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') e.currentTarget.blur();
+                                  }}
+                                  className="w-14 rounded-lg border border-[#1A1918]/12 bg-white/85 px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
+                                />
                                 <button
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => adjustStock(p, 1)}
-                                  className="rounded-full border border-[#1A1918]/12 bg-white/80 p-1 transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                                  className="rounded-full border border-[#1A1918]/12 bg-white/85 p-1 transition hover:scale-105 hover:border-[#1A1918]/35 disabled:opacity-50"
                                 >
                                   <Plus className="h-3 w-3" />
                                 </button>
@@ -742,7 +891,7 @@ export default function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => openEditProduct(p)}
-                                  className="rounded-lg border border-[#1A1918]/12 bg-white/80 px-2.5 py-1 text-xs transition hover:border-[#1A1918]/35"
+                                  className="rounded-xl border border-[#1A1918]/12 bg-white/85 px-3 py-1 text-xs shadow-2xs transition hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:bg-white"
                                 >
                                   Editar
                                 </button>
@@ -750,7 +899,7 @@ export default function AdminPage() {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => deleteProduct(p.id)}
-                                  className="rounded-lg border border-red-200/80 bg-red-50/50 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                                  className="rounded-xl border border-red-200/80 bg-red-50/60 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -797,7 +946,7 @@ export default function AdminPage() {
                         onChange={(e) =>
                           updateOrderStatus(order, e.target.value as Order['status'])
                         }
-                        className="rounded-full border border-[#1A1918]/12 bg-white/90 px-3 py-1 text-xs capitalize text-[#1A1918]"
+                        className="rounded-full border border-[#1A1918]/12 bg-white/90 px-3 py-1 text-xs capitalize text-[#1A1918] shadow-xs"
                       >
                         <option value="pendiente">Pendiente</option>
                         <option value="confirmado">Confirmado</option>
@@ -869,7 +1018,7 @@ export default function AdminPage() {
             </div>
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D]"
+              className="flex items-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_14px_30px_-10px_rgba(26,25,24,0.6)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D]"
             >
               <Save className="h-4 w-4" />
               Guardar cambios
@@ -880,15 +1029,18 @@ export default function AdminPage() {
 
       {/* Modal agregar/editar producto */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1918]/30 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1918]/35 p-4 backdrop-blur-md">
           <form
             onSubmit={saveProduct}
-            className="max-h-[90vh] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-white/70 bg-white/92 p-6 shadow-[0_24px_60px_-15px_rgba(26,25,24,0.35)] backdrop-blur-xl"
+            className="max-h-[90vh] w-full max-w-md space-y-3 overflow-y-auto rounded-3xl border border-white/85 bg-white/92 p-6 shadow-[0_32px_76px_-18px_rgba(26,25,24,0.45),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-xl text-[#1A1918]">
-                {editingId ? 'Editar producto' : 'Nuevo producto'}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-xl text-[#1A1918]">
+                  {editingId ? 'Editar producto' : 'Nuevo producto'}
+                </h2>
+                <Sparkles className="h-4 w-4 text-[#736F6A]" />
+              </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -922,14 +1074,14 @@ export default function AdminPage() {
                     : pCategory || 'Seleccionar categoría'}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-[#736F6A] transition ${
+                  className={`h-4 w-4 shrink-0 text-[#736F6A] transition-transform duration-200 ${
                     categoryMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {categoryMenuOpen && (
-                <div className="absolute left-0 right-0 z-20 mt-1.5 overflow-hidden rounded-xl border border-[#1A1918]/12 bg-white/95 shadow-[0_16px_36px_-12px_rgba(26,25,24,0.22)] backdrop-blur-lg">
+                <div className="absolute left-0 right-0 z-20 mt-1.5 overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-[0_22px_48px_-14px_rgba(26,25,24,0.3)] backdrop-blur-xl">
                   {PRESET_CATEGORIES.map((preset) => {
                     const active = categoryMode === 'preset' && pCategory === preset;
                     return (
@@ -998,10 +1150,10 @@ export default function AdminPage() {
                       key={presetQty}
                       type="button"
                       onClick={() => setPPackQty(String(presetQty))}
-                      className={`rounded-md border px-2 py-0.5 text-[11px] tabular-nums transition ${
+                      className={`rounded-lg border px-2 py-0.5 text-[11px] tabular-nums transition ${
                         Number(pPackQty) === presetQty
-                          ? 'border-[#1A1918] bg-[#1A1918] text-white'
-                          : 'border-[#1A1918]/10 bg-white/70 text-[#736F6A] hover:text-[#1A1918]'
+                          ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-xs'
+                          : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] hover:bg-white hover:text-[#1A1918]'
                       }`}
                     >
                       {presetQty === 1 ? '1u' : `x${presetQty}`}
@@ -1040,14 +1192,14 @@ export default function AdminPage() {
                   <img
                     src={pImage}
                     alt="Vista previa"
-                    className="h-16 w-16 rounded-xl border border-[#1A1918]/10 object-cover shadow-xs"
+                    className="h-16 w-16 rounded-2xl border border-white/80 object-cover shadow-md"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-[#1A1918]/20 bg-[#F8F7F4] text-[10px] text-[#736F6A]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-dashed border-[#1A1918]/20 bg-white/60 text-[10px] text-[#736F6A]">
                     Sin foto
                   </div>
                 )}
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#1A1918]/12 bg-white/85 px-3 py-2 text-xs font-medium text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#1A1918]/12 bg-white/90 px-3 py-2 text-xs font-medium text-[#1A1918] shadow-xs transition hover:-translate-y-0.5 hover:border-[#1A1918]/35">
                   <Upload className="h-4 w-4" />
                   {uploading ? 'Subiendo...' : 'Subir foto'}
                   <input
@@ -1098,7 +1250,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={saving || uploading}
-              className="w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D] disabled:opacity-60"
+              className="w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_14px_30px_-10px_rgba(26,25,24,0.6)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D] disabled:opacity-60"
             >
               {saving ? 'Guardando...' : 'Guardar producto'}
             </button>
