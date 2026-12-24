@@ -9,7 +9,6 @@ import {
   Minus,
   Trash2,
   X,
-  MessageCircle,
   CheckCircle2,
   ShieldCheck,
   ArrowLeft,
@@ -30,6 +29,32 @@ const NAV_CATEGORIES = [
   { label: 'Portacubiertos', value: 'Portacubiertos' },
   { label: 'Servilletas', value: 'Servilletas' },
 ];
+
+function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.77 1.47h.01c6.56 0 11.9-5.34 11.9-11.91 0-3.18-1.24-6.17-3.46-8.41ZM12.08 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.46-4.44 9.9-9.92 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.71.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5Zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 6.85A5.15 5.15 0 1 1 6.85 12 5.16 5.16 0 0 1 12 6.85Zm0 1.8A3.35 3.35 0 1 0 15.35 12 3.35 3.35 0 0 0 12 8.65Z" />
+    </svg>
+  );
+}
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -458,7 +483,7 @@ export default function HomePage() {
             </div>
 
             <a
-              href="#nosotros"
+              href="#como-comprar"
               onClick={() => setView('inicio')}
               className="rounded-full px-3.5 py-1.5 text-xs text-[#6F655B] transition hover:bg-[#E7DEC9] hover:text-[#2B2623]"
             >
@@ -471,9 +496,11 @@ export default function HomePage() {
               href={`https://instagram.com/${cleanInstagram}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] px-3 py-1.5 text-[11px] font-medium text-[#2B2623] shadow-2xs transition hover:-translate-y-0.5 hover:bg-[#E7DEC9]"
+              aria-label="Ver perfil de Instagram"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2B2623] px-3 py-1.5 text-[11px] font-medium text-[#FAF7F2] shadow-2xs transition hover:-translate-y-0.5 hover:bg-[#413A35]"
             >
-              IG
+              <InstagramIcon className="h-3.5 w-3.5 text-white" />
+              <span>IG</span>
             </a>
             <Link
               href="/admin"
@@ -562,8 +589,9 @@ export default function HomePage() {
                   href={`https://wa.me/${settings.whatsapp_number}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-[#D8CBB8] bg-white/80 px-6 py-3 text-xs font-medium uppercase tracking-widest text-[#2B2623] shadow-xs transition hover:-translate-y-0.5 hover:bg-[#E7DEC9]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#2B2623] px-6 py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-[0_14px_30px_-10px_rgba(43,38,35,0.45)] transition hover:-translate-y-0.5 hover:bg-[#413A35]"
                 >
+                  <WhatsAppIcon className="h-4 w-4 text-white" />
                   Consultar por WhatsApp
                 </a>
               </div>
@@ -592,49 +620,103 @@ export default function HomePage() {
               ))}
             </section>
 
-            {/* Bloque informativo / Cómo pedir */}
+            {/* Apartados separados: Cómo comprar + Contacto */}
             <section
-              id="nosotros"
-              className="scroll-mt-28 rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:p-10"
+              id="como-comprar"
+              className="grid scroll-mt-28 grid-cols-1 gap-6 md:grid-cols-12"
             >
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                <div className="md:col-span-2">
+              <div className="rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl md:col-span-7 sm:p-8">
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[#7A6F64]">
+                  Guía rápida
+                </p>
+                <h3 className="mt-1.5 font-serif text-2xl text-[#2B2623]">Cómo comprar</h3>
+
+                <ol className="mt-5 space-y-3.5 text-sm text-[#2B2623]">
+                  <li className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
+                      1
+                    </span>
+                    <div>
+                      <p className="font-medium">Elegí el diseño</p>
+                      <p className="text-xs text-[#6F655B]">
+                        Entrá a Catálogo o Categorías y tocá un producto para ver su foto y descripción.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
+                      2
+                    </span>
+                    <div>
+                      <p className="font-medium">Sumá los packs al pedido</p>
+                      <p className="text-xs text-[#6F655B]">
+                        Indicá la cantidad de packs que necesitás y revisá el total en tu carrito.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
+                      3
+                    </span>
+                    <div>
+                      <p className="font-medium">Coordiná por WhatsApp</p>
+                      <p className="text-xs text-[#6F655B]">
+                        Completá tus datos para retiro o envío y aboná por transferencia o efectivo.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+
+                <div className="mt-5 flex flex-wrap gap-2.5 text-xs text-[#6F655B]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#EFE7DA]/80 px-3 py-1">
+                    <Truck className="h-3.5 w-3.5 text-[#2B2623]" />
+                    Retiro o envío coordinado
+                  </span>
+                </div>
+              </div>
+
+              <div
+                id="contacto"
+                className="flex flex-col justify-between rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl md:col-span-5 sm:p-8"
+              >
+                <div>
                   <p className="text-[10px] uppercase tracking-[0.26em] text-[#7A6F64]">
-                    Información
+                    Atención directa
                   </p>
-                  <h3 className="mt-1.5 font-serif text-2xl text-[#2B2623]">
-                    Cómo comprar en María Medina Home &amp; Deco
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#6F655B]">
-                    Entrá a <strong>Catálogo</strong> o elegí una categoría desde la barra superior.
-                    Tocá cualquier diseño para ver su foto completa y su descripción, sumá los packs
-                    al carrito y enviá el pedido por WhatsApp para coordinar retiro o envío.
+                  <h3 className="mt-1.5 font-serif text-2xl text-[#2B2623]">Contacto</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#6F655B]">
+                    Escribinos para consultar disponibilidad, medidas o pedidos especiales.
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-3 text-xs text-[#6F655B]">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#EFE7DA]/80 px-3 py-1">
-                      <Truck className="h-3.5 w-3.5 text-[#2B2623]" />
-                      Retiro o envío coordinado
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#EFE7DA]/80 px-3 py-1">
-                      <MessageCircle className="h-3.5 w-3.5 text-[#2B2623]" />
-                      Transferencia o efectivo
-                    </span>
+                  <div className="mt-4 space-y-1.5 rounded-2xl border border-[#DFD5C5] bg-[#EFE7DA]/75 p-4 text-xs text-[#2B2623]">
+                    <p>
+                      <span className="text-[#6F655B]">Instagram:</span> @{cleanInstagram}
+                    </p>
+                    {settings.bank_alias && (
+                      <p>
+                        <span className="text-[#6F655B]">Alias:</span> {settings.bank_alias}
+                      </p>
+                    )}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[#DFD5C5] bg-[#EFE7DA]/80 p-5 text-xs text-[#2B2623]">
-                  <p className="font-semibold uppercase tracking-wider text-[#6F655B]">Contacto</p>
-                  <p className="mt-2 font-medium">Instagram: @{cleanInstagram}</p>
-                  {settings.bank_alias && (
-                    <p className="mt-1 text-[#6F655B]">Alias: {settings.bank_alias}</p>
-                  )}
+
+                <div className="mt-6 space-y-2.5">
                   <a
                     href={`https://wa.me/${settings.whatsapp_number}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#2B2623] px-4 py-2 text-[11px] font-medium text-[#FAF7F2] transition hover:bg-[#413A35]"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] px-5 py-3 text-xs font-medium uppercase tracking-wider text-[#FAF7F2] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#413A35]"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" />
+                    <WhatsAppIcon className="h-4 w-4 text-white" />
                     Escribir por WhatsApp
+                  </a>
+                  <a
+                    href={`https://instagram.com/${cleanInstagram}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] px-5 py-3 text-xs font-medium uppercase tracking-wider text-[#FAF7F2] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#413A35]"
+                  >
+                    <InstagramIcon className="h-4 w-4 text-white" />
+                    Ver perfil de Instagram
                   </a>
                 </div>
               </div>
@@ -701,29 +783,19 @@ export default function HomePage() {
                   return (
                     <article
                       key={product.id}
-                      className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/92 shadow-[0_18px_42px_-18px_rgba(43,38,35,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#CBBBA3] hover:bg-[#EDE4D3]/60 hover:shadow-[0_28px_58px_-18px_rgba(43,38,35,0.32)]"
+                      className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/95 shadow-[0_20px_48px_-18px_rgba(43,38,35,0.26),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#CBBBA3] hover:shadow-[0_30px_64px_-18px_rgba(43,38,35,0.36)]"
                     >
-                      {/* Pestaña / etiqueta flotante del pack */}
-                      <div className="flex items-center justify-between gap-2 border-b border-[#EAE1D3] bg-[#EFE7DA]/80 px-4 py-2.5">
-                        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6F655B]">
-                          {product.category}
-                        </span>
-                        <span className="rounded-full border border-[#D4C5AE] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-2xs">
-                          {product.unit_label}
-                        </span>
-                      </div>
-
-                      {/* Imagen completa sin recorte */}
+                      {/* Imagen a sangre hasta los bordes + pack abajo a la izquierda */}
                       <button
                         type="button"
                         onClick={() => openProductModal(product)}
-                        className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-[#F5EFE6]/75 p-4 text-left"
+                        className="relative block aspect-square w-full overflow-hidden bg-[#EFE7DA] text-left"
                       >
                         {product.image_url ? (
                           <img
                             src={product.image_url}
                             alt={product.name}
-                            className="h-full w-full object-contain transition duration-500 ease-out group-hover:scale-105"
+                            className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-xs text-[#7A6F64]">
@@ -731,22 +803,35 @@ export default function HomePage() {
                           </div>
                         )}
 
+                        {/* Sutil sombreado inferior para destacar el chip del pack */}
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#2B2623]/40 via-[#2B2623]/10 to-transparent" />
+
+                        {/* Etiqueta de pack abajo a la izquierda dentro de la imagen */}
+                        <span className="absolute bottom-3 left-3 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-[0_8px_20px_-6px_rgba(43,38,35,0.35)] backdrop-blur-md">
+                          {product.unit_label}
+                        </span>
+
                         {outOfStock && (
-                          <span className="absolute bottom-3 right-3 rounded-full border border-red-200 bg-red-50/95 px-2.5 py-0.5 text-[10px] font-medium text-red-700 shadow-xs backdrop-blur-md">
+                          <span className="absolute bottom-3 right-3 rounded-full border border-red-200 bg-red-50/95 px-2.5 py-1 text-[10px] font-medium text-red-700 shadow-xs backdrop-blur-md">
                             Agotado
                           </span>
                         )}
                       </button>
 
                       {/* Pie de tarjeta limpio */}
-                      <div className="flex flex-1 flex-col justify-between border-t border-[#EAE1D3] bg-[#FAF7F2]/80 p-5">
-                        <button
-                          type="button"
-                          onClick={() => openProductModal(product)}
-                          className="text-left font-serif text-xl leading-snug text-[#2B2623] transition hover:opacity-75"
-                        >
-                          {product.name}
-                        </button>
+                      <div className="flex flex-1 flex-col justify-between border-t border-[#EAE1D3] bg-[#FAF7F2] p-5">
+                        <div>
+                          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#7A6F64]">
+                            {product.category}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => openProductModal(product)}
+                            className="mt-1 text-left font-serif text-xl leading-snug text-[#2B2623] transition hover:opacity-75"
+                          >
+                            {product.name}
+                          </button>
+                        </div>
 
                         <div className="mt-4 flex items-center justify-between gap-2">
                           <span className="text-lg font-semibold tabular-nums text-[#2B2623]">
@@ -756,7 +841,7 @@ export default function HomePage() {
                             <button
                               type="button"
                               onClick={() => openProductModal(product)}
-                              className="rounded-full border border-[#D8CBB8] bg-white/85 px-3 py-1.5 text-[11px] font-medium text-[#2B2623] transition hover:bg-[#E7DEC9]"
+                              className="rounded-full border border-[#D8CBB8] bg-white/90 px-3 py-1.5 text-[11px] font-medium text-[#2B2623] transition hover:bg-[#E7DEC9]"
                             >
                               Ver
                             </button>
@@ -820,26 +905,22 @@ export default function HomePage() {
           >
             {/* Ventana izquierda: foto completa */}
             <div className="modal-panel-left relative flex min-h-[320px] flex-col overflow-hidden rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] shadow-[0_32px_72px_-16px_rgba(43,38,35,0.52)]">
-              <div className="flex items-center justify-between gap-2 border-b border-[#E4D9C8] bg-[#EFE7DA] px-5 py-3.5">
-                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6F655B]">
-                  {detailProduct.category}
-                </span>
-                <span className="rounded-full border border-[#D4C5AE] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623]">
-                  {detailProduct.unit_label}
-                </span>
-              </div>
-              <div className="flex flex-1 items-center justify-center bg-[#F5EFE6] p-6">
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#EFE7DA]">
                 {detailProduct.image_url ? (
                   <img
                     src={detailProduct.image_url}
                     alt={detailProduct.name}
-                    className="max-h-[420px] w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="flex h-64 w-full items-center justify-center text-xs text-[#7A6F64]">
                     Sin foto
                   </div>
                 )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#2B2623]/40 to-transparent" />
+                <span className="absolute bottom-4 left-4 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-sm backdrop-blur-md">
+                  {detailProduct.unit_label}
+                </span>
               </div>
             </div>
 
@@ -849,7 +930,7 @@ export default function HomePage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6F64]">
-                      Detalle del producto
+                      {detailProduct.category}
                     </p>
                     <h3 className="mt-1 font-serif text-2xl text-[#2B2623] sm:text-3xl">
                       {detailProduct.name}
@@ -931,9 +1012,9 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => sendProductWhatsapp(detailProduct, detailQty)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] py-3 text-xs font-medium uppercase tracking-widest text-[#2B2623] shadow-xs transition hover:-translate-y-0.5 hover:bg-[#E7DEC9]"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-xs transition hover:-translate-y-0.5 hover:bg-[#413A35]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <WhatsAppIcon className="h-4 w-4 text-white" />
                   Enviar por WhatsApp
                 </button>
               </div>
