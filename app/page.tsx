@@ -690,7 +690,7 @@ export default function HomePage() {
           </div>
 
           <p className="text-[11px] text-neutral-500">
-            © {new Date().getFullYear()} María Medina Home &amp; Deco · Tucumán
+            © 2026 María Medina Home &amp; Deco · Tucumán
           </p>
         </div>
       </footer>
