@@ -701,7 +701,7 @@ export default function HomePage() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
                   <Truck className="h-4 w-4 text-[#2B2623]" />
                   <span>
-                    <strong>Envío:</strong> despachamos o coordinamos entrega según tu zona.
+                    <strong>Envío:</strong> hacemos envío por todo Tucumán; despachamos y coordinamos según tu zona.
                   </span>
                 </div>
               </div>
