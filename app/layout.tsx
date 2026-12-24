@@ -5,11 +5,6 @@ export const metadata: Metadata = {
   title: 'María Medina Home & Deco',
   description:
     'Platos de sitio, portacubiertos y servilletas descartables con diseños exclusivos en Tucumán.',
-  icons: {
-    icon: '/logo.png',
-    shortcut: '/logo.png',
-    apple: '/logo.png',
-  },
 };
 
 export default function RootLayout({
