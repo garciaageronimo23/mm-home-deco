@@ -41,6 +41,12 @@ type Order = {
 
 const PACK_OPTIONS = [1, 4, 6, 8, 10, 12, 16, 20, 24];
 
+const PRESET_CATEGORIES = [
+  'Platos de sitio',
+  'Portacubiertos',
+  'Servilletas',
+] as const;
+
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   'platos de sitio':
     'Platos de sitio descartables redondos de 34 cm en papel obra 80 gr FSC, con estampas exclusivas para vestir la mesa con calidez y armonía.',
@@ -57,13 +63,24 @@ const normalizeCategoryKey = (category: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-const getCategoryDescription = (category: string) => {
+const matchPresetCategory = (category: string): (typeof PRESET_CATEGORIES)[number] | null => {
   const key = normalizeCategoryKey(category);
-  if (CATEGORY_DESCRIPTIONS[key]) return CATEGORY_DESCRIPTIONS[key];
-  if (key.includes('plato')) return CATEGORY_DESCRIPTIONS['platos de sitio'];
-  if (key.includes('cubiert')) return CATEGORY_DESCRIPTIONS['portacubiertos'];
-  if (key.includes('servilleta')) return CATEGORY_DESCRIPTIONS['servilletas'];
-  return '';
+  if (key === 'platos de sitio' || key === 'plato de sitio' || key.includes('plato')) {
+    return 'Platos de sitio';
+  }
+  if (key === 'portacubiertos' || key.includes('cubiert')) {
+    return 'Portacubiertos';
+  }
+  if (key === 'servilletas' || key === 'servilleta' || key.includes('servilleta')) {
+    return 'Servilletas';
+  }
+  return null;
+};
+
+const getCategoryDescription = (category: string) => {
+  const preset = matchPresetCategory(category);
+  if (!preset) return '';
+  return CATEGORY_DESCRIPTIONS[normalizeCategoryKey(preset)] || '';
 };
 
 export default function AdminPage() {
@@ -88,8 +105,9 @@ export default function AdminPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
-  const [pCategory, setPCategory] = useState('Platos de sitio');
-  const [pDesc, setPDesc] = useState(getCategoryDescription('Platos de sitio'));
+  const [categoryMode, setCategoryMode] = useState<'preset' | 'custom'>('preset');
+  const [pCategory, setPCategory] = useState<string>('Platos de sitio');
+  const [pDesc, setPDesc] = useState<string>(getCategoryDescription('Platos de sitio'));
   const [pPrice, setPPrice] = useState('');
   const [pPackQty, setPPackQty] = useState('6');
   const [pStock, setPStock] = useState('10');
@@ -160,6 +178,7 @@ export default function AdminPage() {
     const defaultCategory = 'Platos de sitio';
     setEditingId(null);
     setPName('');
+    setCategoryMode('preset');
     setPCategory(defaultCategory);
     setPDesc(getCategoryDescription(defaultCategory));
     setPPrice('');
@@ -170,11 +189,19 @@ export default function AdminPage() {
   };
 
   const openEditProduct = (p: Product) => {
-    const category = p.category || 'Platos de sitio';
+    const rawCategory = p.category || 'Platos de sitio';
+    const matchedPreset = matchPresetCategory(rawCategory);
     setEditingId(p.id);
     setPName(p.name);
-    setPCategory(category);
-    setPDesc(p.description || getCategoryDescription(category));
+    if (matchedPreset) {
+      setCategoryMode('preset');
+      setPCategory(matchedPreset);
+      setPDesc(p.description || getCategoryDescription(matchedPreset));
+    } else {
+      setCategoryMode('custom');
+      setPCategory(rawCategory);
+      setPDesc(p.description || '');
+    }
     setPPrice(String(p.price));
     const match = (p.unit_label || '').match(/\d+/);
     setPPackQty(match ? match[0] : '1');
@@ -183,13 +210,17 @@ export default function AdminPage() {
     setModalOpen(true);
   };
 
-  const applyCategoryTemplate = (nextCategory: string, force = false) => {
-    const prevAutoDesc = getCategoryDescription(pCategory);
-    const nextAutoDesc = getCategoryDescription(nextCategory);
-    setPCategory(nextCategory);
+  const selectPresetCategory = (preset: (typeof PRESET_CATEGORIES)[number]) => {
+    setCategoryMode('preset');
+    setPCategory(preset);
+    setPDesc(getCategoryDescription(preset));
+  };
 
-    if (force || !pDesc.trim() || pDesc.trim() === prevAutoDesc || !editingId) {
-      if (nextAutoDesc) setPDesc(nextAutoDesc);
+  const selectCustomCategory = () => {
+    setCategoryMode('custom');
+    if (matchPresetCategory(pCategory)) {
+      setPCategory('');
+      setPDesc('');
     }
   };
 
@@ -221,7 +252,10 @@ export default function AdminPage() {
     setSaving(true);
     const qtyNum = Math.max(1, Number(pPackQty) || 1);
     const unitLabel = qtyNum === 1 ? 'Unidad' : `Pack x ${qtyNum}`;
-    const finalCategory = pCategory.trim() || 'Platos de sitio';
+
+    const trimmedCategory = pCategory.trim() || 'Platos de sitio';
+    const matchedPreset = matchPresetCategory(trimmedCategory);
+    const finalCategory = categoryMode === 'preset' ? matchedPreset || trimmedCategory : trimmedCategory;
     const autoDesc = getCategoryDescription(finalCategory);
     const finalDesc = autoDesc || pDesc.trim();
 
@@ -771,33 +805,51 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs text-[#6B5B4B]">Categoría</label>
-                <select
-                  value={
-                    getCategoryDescription(pCategory) ? pCategory : '__custom__'
-                  }
-                  onChange={(e) => {
-                    if (e.target.value !== '__custom__') {
-                      applyCategoryTemplate(e.target.value, true);
-                    }
-                  }}
-                  className="mb-1.5 w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
+            <div>
+              <label className="mb-1.5 block text-xs text-[#6B5B4B]">Categoría</label>
+              <div className="grid grid-cols-2 gap-2">
+                {PRESET_CATEGORIES.map((preset) => {
+                  const active = categoryMode === 'preset' && pCategory === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => selectPresetCategory(preset)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
+                        active
+                          ? 'border-[#3A312A] bg-[#3A312A] text-[#FCF9F4]'
+                          : 'border-[#C9B9A3] bg-white text-[#3A312A] hover:border-[#3A312A]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={selectCustomCategory}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
+                    categoryMode === 'custom'
+                      ? 'border-[#3A312A] bg-[#3A312A] text-[#FCF9F4]'
+                      : 'border-dashed border-[#8C7A68] bg-[#EFE7DB]/60 text-[#3A312A] hover:border-[#3A312A]'
+                  }`}
                 >
-                  <option value="Platos de sitio">Platos de sitio</option>
-                  <option value="Portacubiertos">Portacubiertos</option>
-                  <option value="Servilletas">Servilletas</option>
-                  <option value="__custom__">Otra categoría</option>
-                </select>
-                <input
-                  value={pCategory}
-                  onChange={(e) => applyCategoryTemplate(e.target.value, false)}
-                  onBlur={(e) => applyCategoryTemplate(e.target.value, true)}
-                  placeholder="Ej: Platos de sitio"
-                  className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-1.5 text-xs"
-                />
+                  + Nueva categoría
+                </button>
               </div>
+
+              {categoryMode === 'custom' && (
+                <input
+                  required
+                  value={pCategory}
+                  onChange={(e) => setPCategory(e.target.value)}
+                  placeholder="Escribí el nombre de la nueva categoría"
+                  className="mt-2 w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
+                />
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">
                   Unidades por pack
@@ -827,9 +879,7 @@ export default function AdminPage() {
                   />
                 )}
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">Precio del pack ($) *</label>
                 <input
@@ -840,16 +890,17 @@ export default function AdminPage() {
                   className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs text-[#6B5B4B]">Stock (cantidad de packs) *</label>
-                <input
-                  type="number"
-                  required
-                  value={pStock}
-                  onChange={(e) => setPStock(e.target.value)}
-                  className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
-                />
-              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-[#6B5B4B]">Stock (cantidad de packs) *</label>
+              <input
+                type="number"
+                required
+                value={pStock}
+                onChange={(e) => setPStock(e.target.value)}
+                className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
+              />
             </div>
 
             <div>
@@ -891,7 +942,11 @@ export default function AdminPage() {
 
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
-                <label className="text-xs text-[#6B5B4B]">Descripción (automática por tipo)</label>
+                <label className="text-xs text-[#6B5B4B]">
+                  {categoryMode === 'preset'
+                    ? 'Descripción (automática por categoría)'
+                    : 'Descripción (nueva categoría)'}
+                </label>
                 {getCategoryDescription(pCategory) && (
                   <button
                     type="button"
