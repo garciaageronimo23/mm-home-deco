@@ -9,7 +9,6 @@ import {
   Minus,
   Trash2,
   X,
-  Instagram,
   MessageCircle,
   Sparkles,
   CheckCircle2,
@@ -274,10 +273,9 @@ export default function HomePage() {
               href={`https://instagram.com/${cleanInstagram}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="rounded-full border border-[#1A1918]/12 bg-white/85 p-2 text-[#1A1918] shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:bg-white"
+              className="rounded-full border border-[#1A1918]/12 bg-white/85 px-3 py-1.5 text-[11px] font-medium text-[#1A1918] shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:bg-white"
             >
-              <Instagram className="h-4 w-4" />
+              IG
             </a>
             <Link
               href="/admin"
