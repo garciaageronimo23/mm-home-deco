@@ -14,7 +14,7 @@ import {
   Minus,
   Trash2,
   X,
-  Instagram,
+  Camera,
   MapPin,
 } from 'lucide-react';
 
@@ -675,7 +675,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition hover:text-neutral-900"
             >
-              <Instagram className="h-4 w-4" />
+              <Camera className="h-4 w-4" />
               {settings.instagram}
             </a>
             <a
