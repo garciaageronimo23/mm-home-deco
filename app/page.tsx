@@ -318,16 +318,29 @@ export default function HomePage() {
 
   const BrandLogo = ({ size = 'sm' }: { size?: 'sm' | 'lg' }) => {
     if (!logoBroken) {
+      if (size === 'lg') {
+        return (
+          <div className="relative mx-auto inline-flex flex-col items-center">
+            <img
+              src="/logo.png"
+              alt="María Medina Home & Deco"
+              onError={() => setLogoBroken(true)}
+              className="relative z-10 h-36 w-auto max-w-[360px] object-contain sm:h-44"
+            />
+            <div
+              aria-hidden="true"
+              className="-mt-3 h-5 w-36 rounded-full bg-[#2B2623]/18 blur-xl sm:w-44"
+            />
+          </div>
+        );
+      }
+
       return (
         <img
           src="/logo.png"
           alt="María Medina Home & Deco"
           onError={() => setLogoBroken(true)}
-          className={
-            size === 'lg'
-              ? 'mx-auto h-36 w-auto max-w-[360px] object-contain drop-shadow-[0_12px_26px_rgba(43,38,35,0.2)] sm:h-44'
-              : 'h-11 w-auto max-w-[120px] shrink-0 object-contain'
-          }
+          className="h-11 w-auto max-w-[120px] shrink-0 object-contain"
         />
       );
     }
