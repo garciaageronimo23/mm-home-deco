@@ -41,6 +41,31 @@ type Order = {
 
 const PACK_OPTIONS = [1, 4, 6, 8, 10, 12, 16, 20, 24];
 
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  'platos de sitio':
+    'Platos de sitio descartables redondos de 34 cm en papel obra 80 gr FSC, con estampas exclusivas para vestir la mesa con calidez y armonía.',
+  'portacubiertos':
+    'Portacubiertos descartables diseñados para presentar cubiertos y servilletas con prolijidad en reuniones, eventos y uso diario.',
+  'servilletas':
+    'Servilletas descartables con estampas coordinadas para acompañar cada ocasión, pensadas para combinar con nuestras líneas de mesa.',
+};
+
+const normalizeCategoryKey = (category: string) =>
+  category
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+const getCategoryDescription = (category: string) => {
+  const key = normalizeCategoryKey(category);
+  if (CATEGORY_DESCRIPTIONS[key]) return CATEGORY_DESCRIPTIONS[key];
+  if (key.includes('plato')) return CATEGORY_DESCRIPTIONS['platos de sitio'];
+  if (key.includes('cubiert')) return CATEGORY_DESCRIPTIONS['portacubiertos'];
+  if (key.includes('servilleta')) return CATEGORY_DESCRIPTIONS['servilletas'];
+  return '';
+};
+
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -64,7 +89,7 @@ export default function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
   const [pCategory, setPCategory] = useState('Platos de sitio');
-  const [pDesc, setPDesc] = useState('');
+  const [pDesc, setPDesc] = useState(getCategoryDescription('Platos de sitio'));
   const [pPrice, setPPrice] = useState('');
   const [pPackQty, setPPackQty] = useState('6');
   const [pStock, setPStock] = useState('10');
@@ -132,10 +157,11 @@ export default function AdminPage() {
     }).format(n);
 
   const openNewProduct = () => {
+    const defaultCategory = 'Platos de sitio';
     setEditingId(null);
     setPName('');
-    setPCategory('Platos de sitio');
-    setPDesc('');
+    setPCategory(defaultCategory);
+    setPDesc(getCategoryDescription(defaultCategory));
     setPPrice('');
     setPPackQty('6');
     setPStock('10');
@@ -144,16 +170,27 @@ export default function AdminPage() {
   };
 
   const openEditProduct = (p: Product) => {
+    const category = p.category || 'Platos de sitio';
     setEditingId(p.id);
     setPName(p.name);
-    setPCategory(p.category || 'Platos de sitio');
-    setPDesc(p.description || '');
+    setPCategory(category);
+    setPDesc(p.description || getCategoryDescription(category));
     setPPrice(String(p.price));
     const match = (p.unit_label || '').match(/\d+/);
     setPPackQty(match ? match[0] : '1');
     setPStock(String(p.stock));
     setPImage(p.image_url || '');
     setModalOpen(true);
+  };
+
+  const handleCategoryChange = (nextCategory: string) => {
+    const prevAutoDesc = getCategoryDescription(pCategory);
+    const nextAutoDesc = getCategoryDescription(nextCategory);
+    setPCategory(nextCategory);
+
+    if (!pDesc.trim() || pDesc.trim() === prevAutoDesc) {
+      setPDesc(nextAutoDesc);
+    }
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -184,11 +221,13 @@ export default function AdminPage() {
     setSaving(true);
     const qtyNum = Math.max(1, Number(pPackQty) || 1);
     const unitLabel = qtyNum === 1 ? 'Unidad' : `Pack x ${qtyNum}`;
+    const finalCategory = pCategory.trim() || 'Platos de sitio';
+    const finalDesc = pDesc.trim() || getCategoryDescription(finalCategory);
 
     const payload = {
       name: pName.trim(),
-      category: pCategory.trim() || 'Platos de sitio',
-      description: pDesc.trim(),
+      category: finalCategory,
+      description: finalDesc,
       price: Number(pPrice) || 0,
       unit_label: unitLabel,
       stock: Math.max(0, Number(pStock) || 0),
@@ -735,11 +774,17 @@ export default function AdminPage() {
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">Categoría</label>
                 <input
+                  list="product-categories"
                   value={pCategory}
-                  onChange={(e) => setPCategory(e.target.value)}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
                   placeholder="Platos de sitio"
                   className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
                 />
+                <datalist id="product-categories">
+                  <option value="Platos de sitio" />
+                  <option value="Portacubiertos" />
+                  <option value="Servilletas" />
+                </datalist>
               </div>
               <div>
                 <label className="mb-1 block text-xs text-[#6B5B4B]">
@@ -833,9 +878,20 @@ export default function AdminPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#6B5B4B]">Descripción (opcional)</label>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label className="text-xs text-[#6B5B4B]">Descripción (automática por tipo)</label>
+                {getCategoryDescription(pCategory) && (
+                  <button
+                    type="button"
+                    onClick={() => setPDesc(getCategoryDescription(pCategory))}
+                    className="text-[11px] font-medium text-[#6B5B4B] underline hover:text-[#3A312A]"
+                  >
+                    Restaurar base
+                  </button>
+                )}
+              </div>
               <textarea
-                rows={2}
+                rows={3}
                 value={pDesc}
                 onChange={(e) => setPDesc(e.target.value)}
                 className="w-full rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-sm"
