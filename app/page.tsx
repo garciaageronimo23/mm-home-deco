@@ -906,39 +906,41 @@ export default function HomePage() {
       {detailProduct && (
         <div
           onClick={() => setDetailProduct(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2623]/50 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2623]/35 p-4 backdrop-blur-md sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="grid max-h-[92vh] w-full max-w-4xl grid-cols-1 gap-6 overflow-y-auto md:grid-cols-2"
+            className="grid max-h-[92vh] w-full max-w-5xl grid-cols-1 gap-8 overflow-y-auto md:grid-cols-2 md:gap-10"
           >
-            <div className="modal-panel-left relative flex min-h-[320px] flex-col overflow-hidden rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] shadow-[0_32px_72px_-16px_rgba(43,38,35,0.52)]">
-              <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#EFE7DA]">
+            {/* Recuadro izquierdo: imagen completa sin recortar */}
+            <div className="modal-panel-left relative flex min-h-[380px] flex-col overflow-hidden rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] p-5 sm:min-h-[460px] sm:p-7">
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-[#FAF7F2]">
                 {detailProduct.image_url ? (
                   <img
                     src={detailProduct.image_url}
                     alt={detailProduct.name}
-                    className="h-full w-full object-cover"
+                    className="max-h-[400px] w-full object-contain"
                   />
                 ) : (
                   <div className="flex h-64 w-full items-center justify-center text-xs text-[#7A6F64]">
                     Sin foto
                   </div>
                 )}
-                <span className="absolute bottom-4 left-4 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-sm backdrop-blur-md">
+                <span className="absolute bottom-3 left-3 rounded-full border border-[#DFD5C5] bg-[#FAF7F2]/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623]">
                   {detailProduct.unit_label}
                 </span>
               </div>
             </div>
 
-            <div className="modal-panel-right flex flex-col justify-between rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] p-6 shadow-[0_32px_72px_-16px_rgba(43,38,35,0.52)]">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+            {/* Recuadro derecho: información con más aire */}
+            <div className="modal-panel-right flex flex-col justify-between rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] p-7 sm:p-9">
+              <div className="space-y-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
                     <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6F64]">
                       {detailProduct.category}
                     </p>
-                    <h3 className="mt-1 font-serif text-2xl text-[#2B2623] sm:text-3xl">
+                    <h3 className="font-serif text-3xl leading-tight text-[#2B2623] sm:text-4xl">
                       {detailProduct.name}
                     </h3>
                   </div>
@@ -946,35 +948,35 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setDetailProduct(null)}
                     aria-label="Cerrar"
-                    className="rounded-full border border-[#D8CBB8] bg-[#EFE7DA] p-2 text-[#2B2623] shadow-xs transition hover:-translate-y-0.5"
+                    className="shrink-0 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] p-2.5 text-[#2B2623] transition hover:-translate-y-0.5"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="mt-4 flex items-baseline gap-2.5">
-                  <span className="text-2xl font-semibold tabular-nums text-[#2B2623]">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-3xl font-semibold tabular-nums text-[#2B2623]">
                     {formatPrice(detailProduct.price)}
                   </span>
                   <span className="text-xs text-[#7A6F64]">· {detailProduct.unit_label}</span>
                 </div>
 
                 {detailProduct.description && (
-                  <div className="mt-5 rounded-2xl border border-[#E4D9C8] bg-[#F5EFE6] p-4">
+                  <div className="rounded-2xl border border-[#E4D9C8] bg-[#F5EFE6] p-5">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7A6F64]">
                       Descripción
                     </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#2B2623]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#2B2623]">
                       {detailProduct.description}
                     </p>
                   </div>
                 )}
 
-                <div className="mt-5">
-                  <label className="mb-2 block text-xs font-medium text-[#6F655B]">
+                <div>
+                  <label className="mb-2.5 block text-xs font-medium text-[#6F655B]">
                     Cantidad de packs
                   </label>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA]/70 px-2 py-1.5 shadow-2xs">
+                  <div className="inline-flex items-center gap-3 rounded-full border border-[#D8CBB8] bg-[#EFE7DA]/80 px-3 py-2">
                     <button
                       type="button"
                       onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
@@ -999,7 +1001,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-2.5 border-t border-[#E4D9C8] pt-5">
+              <div className="mt-8 space-y-3 border-t border-[#E4D9C8] pt-6">
                 <button
                   type="button"
                   disabled={detailProduct.stock <= 0}
@@ -1007,7 +1009,7 @@ export default function HomePage() {
                     addToCart(detailProduct, detailQty);
                     setDetailProduct(null);
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-md transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] py-3.5 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   {detailProduct.stock <= 0
@@ -1018,7 +1020,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => sendProductWhatsapp(detailProduct, detailQty)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-xs transition hover:-translate-y-0.5"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2B2623] py-3.5 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] transition hover:-translate-y-0.5"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-white" />
                   Enviar por WhatsApp
