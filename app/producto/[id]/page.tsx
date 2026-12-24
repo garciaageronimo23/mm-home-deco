@@ -171,18 +171,10 @@ function ProductDetailContent() {
 
             <p
               className={`mt-3 text-xs font-medium ${
-                outOfStock
-                  ? 'text-red-600'
-                  : product.stock <= 5
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
+                outOfStock ? 'text-red-600' : 'text-emerald-700'
               }`}
             >
-              {outOfStock
-                ? 'Sin stock por el momento'
-                : `Stock disponible: ${product.stock} ${
-                    product.stock === 1 ? 'unidad/pack' : 'unidades/packs'
-                  }`}
+              {outOfStock ? 'Sin stock por el momento' : 'Disponible'}
             </p>
 
             {product.description && (
