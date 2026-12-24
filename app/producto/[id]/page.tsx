@@ -13,7 +13,7 @@ import {
   Plus,
   Minus,
 } from 'lucide-react';
-
+export const instant = false;
 export default function ProductDetailPage() {
   const params = useParams();
   const id = String(params?.id || '');
