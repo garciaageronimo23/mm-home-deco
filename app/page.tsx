@@ -16,6 +16,9 @@ import {
   Sparkles,
   ChevronDown,
   PackageCheck,
+  Globe,
+  Palette,
+  MessageCircle,
 } from 'lucide-react';
 
 type CartItem = {
@@ -413,7 +416,7 @@ export default function HomePage() {
             type="button"
             onClick={openHome}
             title="Volver al inicio"
-            className="flex min-w-0 items-center gap-2.5 rounded-2xl px-2 py-1 text-left transition hover:-translate-y-0.5 cursor-pointer"
+            className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl px-2 py-1 text-left transition hover:-translate-y-0.5"
           >
             <BrandLogo size="sm" />
             <div className="min-w-0">
@@ -434,7 +437,7 @@ export default function HomePage() {
               className={`rounded-full px-3 py-1.5 text-xs transition ${
                 view === 'inicio'
                   ? 'bg-[#2B2623] text-[#FAF7F2] shadow-xs'
-                  : 'text-[#6F655B] hover:bg-[#E7DEC9] hover:text-[#2B2623]'
+                  : 'text-[#6F655B] hover:text-[#2B2623]'
               }`}
             >
               Inicio
@@ -445,7 +448,7 @@ export default function HomePage() {
               className={`rounded-full px-3 py-1.5 text-xs transition ${
                 view === 'catalogo' && selectedCategory === 'Todos'
                   ? 'bg-[#2B2623] text-[#FAF7F2] shadow-xs'
-                  : 'text-[#6F655B] hover:bg-[#E7DEC9] hover:text-[#2B2623]'
+                  : 'text-[#6F655B] hover:text-[#2B2623]'
               }`}
             >
               Catálogo
@@ -458,7 +461,7 @@ export default function HomePage() {
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs transition ${
                   view === 'catalogo' && selectedCategory !== 'Todos'
                     ? 'bg-[#2B2623] text-[#FAF7F2] shadow-xs'
-                    : 'text-[#6F655B] hover:bg-[#E7DEC9] hover:text-[#2B2623]'
+                    : 'text-[#6F655B] hover:text-[#2B2623]'
                 }`}
               >
                 Categorías
@@ -499,14 +502,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => jumpToSection('como-comprar')}
-              className="rounded-full px-3 py-1.5 text-xs text-[#6F655B] transition hover:bg-[#E7DEC9] hover:text-[#2B2623]"
+              className="rounded-full px-3 py-1.5 text-xs text-[#6F655B] transition hover:text-[#2B2623]"
             >
               Cómo comprar
             </button>
             <button
               type="button"
               onClick={() => jumpToSection('contacto')}
-              className="rounded-full px-3 py-1.5 text-xs text-[#6F655B] transition hover:bg-[#E7DEC9] hover:text-[#2B2623]"
+              className="rounded-full px-3 py-1.5 text-xs text-[#6F655B] transition hover:text-[#2B2623]"
             >
               Contacto
             </button>
@@ -539,7 +542,7 @@ export default function HomePage() {
             className={`shrink-0 rounded-full px-3 py-1 text-[11px] transition ${
               view === 'inicio'
                 ? 'bg-[#2B2623] text-[#FAF7F2]'
-                : 'bg-[#EFE7DA] text-[#6F655B] hover:bg-[#E7DEC9]'
+                : 'bg-[#EFE7DA] text-[#6F655B]'
             }`}
           >
             Inicio
@@ -550,7 +553,7 @@ export default function HomePage() {
             className={`shrink-0 rounded-full px-3 py-1 text-[11px] transition ${
               view === 'catalogo' && selectedCategory === 'Todos'
                 ? 'bg-[#2B2623] text-[#FAF7F2]'
-                : 'bg-[#EFE7DA] text-[#6F655B] hover:bg-[#E7DEC9]'
+                : 'bg-[#EFE7DA] text-[#6F655B]'
             }`}
           >
             Catálogo
@@ -649,7 +652,7 @@ export default function HomePage() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
                       1
                     </span>
-                    <Sparkles className="h-4 w-4 text-[#7A6F64]" />
+                    <Palette className="h-5 w-5 text-[#6F655B]" strokeWidth={1.75} />
                   </div>
                   <h4 className="mt-4 font-serif text-lg text-[#2B2623]">Elegí el diseño</h4>
                   <p className="mt-1 text-xs leading-relaxed text-[#6F655B]">
@@ -663,7 +666,7 @@ export default function HomePage() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
                       2
                     </span>
-                    <Truck className="h-5 w-5 text-[#2B2623]" />
+                    <Truck className="h-5 w-5 text-[#6F655B]" strokeWidth={1.75} />
                   </div>
                   <h4 className="mt-4 font-serif text-lg text-[#2B2623]">
                     Sumá los packs al pedido
@@ -679,9 +682,7 @@ export default function HomePage() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2B2623] text-xs font-semibold text-[#FAF7F2]">
                       3
                     </span>
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#2B2623] text-white">
-                      <WhatsAppIcon className="h-4 w-4 text-white" />
-                    </span>
+                    <MessageCircle className="h-5 w-5 text-[#6F655B]" strokeWidth={1.75} />
                   </div>
                   <h4 className="mt-4 font-serif text-lg text-[#2B2623]">
                     Coordiná por WhatsApp
@@ -702,7 +703,13 @@ export default function HomePage() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
                   <Truck className="h-4 w-4 text-[#2B2623]" />
                   <span>
-                    <strong>Envío:</strong> hacemos envío por todo Tucumán; despachamos y coordinamos según tu zona.
+                    <strong>Envío en Tucumán:</strong> entrega coordinada por toda la provincia.
+                  </span>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#EFE7DA] px-4 py-2 text-xs text-[#2B2623]">
+                  <Globe className="h-4 w-4 text-[#2B2623]" />
+                  <span>
+                    <strong>Envíos al país:</strong> despacho por encomienda a todo Argentina.
                   </span>
                 </div>
               </div>
@@ -779,7 +786,7 @@ export default function HomePage() {
                     className={`rounded-full border px-3.5 py-1.5 text-xs transition duration-200 hover:-translate-y-0.5 ${
                       selectedCategory === cat
                         ? 'border-[#2B2623] bg-[#2B2623] text-[#FAF7F2] shadow-sm'
-                        : 'border-[#DFD5C5] bg-[#FAF7F2]/85 text-[#6F655B] hover:text-[#2B2623]'
+                        : 'border-[#DFD5C5] bg-[#FAF7F2]/85 text-[#6F655B]'
                     }`}
                   >
                     {cat}
@@ -893,7 +900,7 @@ export default function HomePage() {
             type="button"
             onClick={openHome}
             title="Volver al inicio"
-            className="flex items-center gap-3 rounded-2xl px-2 py-1 text-left transition hover:-translate-y-0.5 cursor-pointer"
+            className="flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-1 text-left transition hover:-translate-y-0.5"
           >
             <BrandLogo size="sm" />
             <div>
@@ -996,7 +1003,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                      className="rounded-full p-1.5 text-[#2B2623] transition hover:bg-[#E7DEC9]"
+                      className="rounded-full p-1.5 text-[#2B2623]"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -1009,7 +1016,7 @@ export default function HomePage() {
                       onClick={() =>
                         setDetailQty((q) => Math.min(detailProduct.stock, q + 1))
                       }
-                      className="rounded-full p-1.5 text-[#2B2623] transition hover:bg-[#E7DEC9] disabled:opacity-40"
+                      className="rounded-full p-1.5 text-[#2B2623] disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -1059,7 +1066,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full p-1.5 text-[#6F655B] transition hover:bg-[#E7DEC9] hover:text-[#2B2623]"
+                className="rounded-full p-1.5 text-[#6F655B] transition hover:text-[#2B2623]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1097,7 +1104,7 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, -1)}
-                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1 hover:bg-[#E7DEC9]"
+                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -1107,14 +1114,14 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, 1)}
-                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1 hover:bg-[#E7DEC9]"
+                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                           <button
                             type="button"
                             onClick={() => removeFromCart(product.id)}
-                            className="ml-1 rounded-full p-1 text-red-600 hover:bg-red-50"
+                            className="ml-1 rounded-full p-1 text-red-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
