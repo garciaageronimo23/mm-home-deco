@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase, Product, Settings } from '@/lib/supabase';
 import {
@@ -16,6 +16,7 @@ import {
   X,
   Upload,
   ChevronDown,
+  Search,
 } from 'lucide-react';
 
 type OrderItem = {
@@ -84,6 +85,11 @@ const getCategoryDescription = (category: string) => {
   return CATEGORY_DESCRIPTIONS[normalizeCategoryKey(preset)] || '';
 };
 
+const SURFACE_CARD =
+  'rounded-2xl border border-[#1A1918]/10 bg-white/80 backdrop-blur-md shadow-[0_14px_34px_-16px_rgba(26,25,24,0.14)]';
+const SURFACE_INPUT =
+  'rounded-xl border border-[#1A1918]/12 bg-[#F8F7F4]/80 px-3 py-2 text-sm text-[#1A1918] transition focus:border-[#1A1918]/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1A1918]/5';
+
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -94,6 +100,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<'productos' | 'pedidos' | 'config'>('productos');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [settings, setSettings] = useState<Settings>({
     id: 1,
     whatsapp_number: '5493814012139',
@@ -116,6 +123,7 @@ export default function AdminPage() {
   const [pImage, setPImage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [busyProductId, setBusyProductId] = useState<string | null>(null);
 
   const categoryMenuRef = useRef<HTMLDivElement>(null);
 
@@ -169,6 +177,24 @@ export default function AdminPage() {
       supabase.removeChannel(channel);
     };
   }, [session]);
+
+  const stats = useMemo(() => {
+    const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 5).length;
+    const outOfStock = products.filter((p) => p.stock <= 0).length;
+    const pendingOrders = orders.filter((o) => o.status === 'pendiente').length;
+    return { lowStock, outOfStock, pendingOrders };
+  }, [products, orders]);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.unit_label || '').toLowerCase().includes(q)
+    );
+  }, [products, searchQuery]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -273,7 +299,8 @@ export default function AdminPage() {
 
     const trimmedCategory = pCategory.trim() || 'Platos de sitio';
     const matchedPreset = matchPresetCategory(trimmedCategory);
-    const finalCategory = categoryMode === 'preset' ? matchedPreset || trimmedCategory : trimmedCategory;
+    const finalCategory =
+      categoryMode === 'preset' ? matchedPreset || trimmedCategory : trimmedCategory;
     const autoDesc = getCategoryDescription(finalCategory);
     const finalDesc = autoDesc || pDesc.trim();
 
@@ -304,15 +331,19 @@ export default function AdminPage() {
   };
 
   const adjustStock = async (p: Product, delta: number) => {
+    setBusyProductId(p.id);
     const nextStock = Math.max(0, p.stock + delta);
     const { error } = await supabase.from('products').update({ stock: nextStock }).eq('id', p.id);
+    setBusyProductId(null);
     if (error) alert(`Error al actualizar stock: ${error.message}`);
     else loadAll();
   };
 
   const deleteProduct = async (id: string) => {
     if (!confirm('¿Eliminar este producto?')) return;
+    setBusyProductId(id);
     const { error } = await supabase.from('products').delete().eq('id', id);
+    setBusyProductId(null);
     if (error) alert(`Error al eliminar: ${error.message}`);
     else loadAll();
   };
@@ -344,18 +375,26 @@ export default function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F7F4] text-sm text-[#736F6A]">
-        Cargando...
+      <div className="min-h-screen bg-[#F4F2EE] p-6">
+        <div className="mx-auto max-w-6xl space-y-4">
+          <div className="h-16 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+          <div className="grid grid-cols-3 gap-3">
+            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+            <div className="h-24 animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F7F4] px-4">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F2EE] px-4">
+        <div className="pointer-events-none absolute -top-28 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-white/90 blur-3xl" />
         <form
           onSubmit={handleLogin}
-          className="w-full max-w-sm rounded-2xl border border-[#EAE4DA] bg-white p-8 shadow-sm"
+          className={`relative w-full max-w-sm p-8 ${SURFACE_CARD}`}
         >
           <div className="mb-6 text-center">
             <h1 className="font-serif text-2xl text-[#1A1918]">Panel de Stock</h1>
@@ -364,7 +403,7 @@ export default function AdminPage() {
             </p>
           </div>
           {authError && (
-            <p className="mb-4 rounded-lg bg-red-50 p-2.5 text-center text-xs text-red-700">
+            <p className="mb-4 rounded-xl border border-red-200/80 bg-red-50/90 p-2.5 text-center text-xs text-red-700">
               {authError}
             </p>
           )}
@@ -378,7 +417,7 @@ export default function AdminPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <div>
@@ -390,19 +429,19 @@ export default function AdminPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <button
               type="submit"
-              className="mt-2 w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-widest text-white hover:bg-[#32302D]"
+              className="mt-2 w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-widest text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.5)] transition hover:bg-[#32302D]"
             >
               Ingresar
             </button>
           </div>
           <Link
             href="/"
-            className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#736F6A] hover:text-[#1A1918]"
+            className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#736F6A] transition hover:text-[#1A1918]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Volver a la tienda
@@ -413,13 +452,16 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] text-[#1A1918]">
-      <header className="border-b border-[#EAE4DA] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4">
+    <div className="relative min-h-screen overflow-x-clip bg-[#F4F2EE] text-[#1A1918]">
+      {/* Halo suave de fondo */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-gradient-to-b from-white/80 to-transparent" />
+
+      <header className="sticky top-0 z-30 border-b border-[#1A1918]/8 bg-white/75 backdrop-blur-md shadow-[0_4px_24px_-12px_rgba(26,25,24,0.12)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="shrink-0 rounded-full border border-[#E2DDD4] p-2 text-[#736F6A] hover:border-[#1A1918] hover:text-[#1A1918]"
+              className="shrink-0 rounded-full border border-[#1A1918]/12 bg-white/80 p-2 text-[#736F6A] shadow-xs transition hover:border-[#1A1918]/30 hover:text-[#1A1918]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -430,7 +472,7 @@ export default function AdminPage() {
           </div>
           <button
             onClick={handleLogout}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-1.5 text-xs text-[#1A1918] hover:border-[#1A1918]"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#1A1918]/12 bg-white/80 px-3.5 py-1.5 text-xs text-[#1A1918] shadow-xs transition hover:border-[#1A1918]/30 hover:bg-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             Salir
@@ -438,14 +480,37 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-6">
+      <div className="relative mx-auto max-w-6xl px-4 py-6">
+        {/* Métricas rápidas */}
+        <div className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Catálogo</p>
+            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+              {products.length}
+            </p>
+          </div>
+          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Bajo / Sin stock</p>
+            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+              {stats.lowStock + stats.outOfStock}
+            </p>
+          </div>
+          <div className={`${SURFACE_CARD} px-3.5 py-3 sm:px-5 sm:py-4`}>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">Pendientes</p>
+            <p className="mt-1 font-serif text-xl tabular-nums text-[#1A1918] sm:text-2xl">
+              {stats.pendingOrders}
+            </p>
+          </div>
+        </div>
+
+        {/* Pestañas */}
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setTab('productos')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
               tab === 'productos'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white'
-                : 'border-[#E2DDD4] bg-white text-[#736F6A] hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
+                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <Package className="h-4 w-4" />
@@ -453,10 +518,10 @@ export default function AdminPage() {
           </button>
           <button
             onClick={() => setTab('pedidos')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
               tab === 'pedidos'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white'
-                : 'border-[#E2DDD4] bg-white text-[#736F6A] hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
+                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -464,10 +529,10 @@ export default function AdminPage() {
           </button>
           <button
             onClick={() => setTab('config')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition ${
               tab === 'config'
-                ? 'border-[#1A1918] bg-[#1A1918] text-white'
-                : 'border-[#E2DDD4] bg-white text-[#736F6A] hover:text-[#1A1918]'
+                ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_8px_20px_-8px_rgba(26,25,24,0.45)]'
+                : 'border-[#1A1918]/10 bg-white/75 text-[#736F6A] backdrop-blur-sm hover:bg-white hover:text-[#1A1918]'
             }`}
           >
             <SettingsIcon className="h-4 w-4" />
@@ -477,200 +542,223 @@ export default function AdminPage() {
 
         {tab === 'productos' && (
           <div>
-            <div className="mb-4 flex justify-end">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 sm:max-w-xs">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#736F6A]" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar producto o categoría..."
+                  className={`w-full pl-9 ${SURFACE_INPUT} bg-white/80`}
+                />
+              </div>
               <button
                 onClick={openNewProduct}
-                className="flex items-center gap-2 rounded-full bg-[#1A1918] px-4 py-2 text-xs uppercase tracking-wider text-white hover:bg-[#32302D]"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D]"
               >
                 <Plus className="h-4 w-4" />
                 Nuevo producto
               </button>
             </div>
 
-            {products.length === 0 ? (
-              <div className="rounded-2xl border border-[#EAE4DA] bg-white py-10 text-center text-sm text-[#736F6A]">
-                Todavía no hay productos cargados.
+            {filteredProducts.length === 0 ? (
+              <div className={`${SURFACE_CARD} py-12 text-center text-sm text-[#736F6A]`}>
+                {products.length === 0
+                  ? 'Todavía no hay productos cargados.'
+                  : 'No hay productos que coincidan con la búsqueda.'}
               </div>
             ) : (
               <>
                 {/* Celular: tarjetas apiladas sin scroll horizontal */}
                 <div className="space-y-3 md:hidden">
-                  {products.map((p) => (
-                    <div
-                      key={p.id}
-                      className="rounded-2xl border border-[#EAE4DA] bg-white p-4 shadow-sm"
-                    >
-                      <div className="flex items-start gap-3">
-                        {p.image_url ? (
-                          <img
-                            src={p.image_url}
-                            alt={p.name}
-                            className="h-14 w-14 shrink-0 rounded-xl border border-[#EAE4DA] object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F8F7F4] text-[10px] text-[#736F6A]">
-                            Sin foto
+                  {filteredProducts.map((p) => {
+                    const isBusy = busyProductId === p.id;
+                    return (
+                      <div
+                        key={p.id}
+                        className={`${SURFACE_CARD} p-4 transition duration-200 hover:-translate-y-0.5 hover:bg-white/95`}
+                      >
+                        <div className="flex items-start gap-3">
+                          {p.image_url ? (
+                            <img
+                              src={p.image_url}
+                              alt={p.name}
+                              className="h-14 w-14 shrink-0 rounded-xl border border-[#1A1918]/10 object-cover shadow-xs"
+                            />
+                          ) : (
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                              Sin foto
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">
+                              {p.category}
+                            </p>
+                            <h3 className="truncate font-serif text-base text-[#1A1918]">
+                              {p.name}
+                            </h3>
+                            <p className="text-xs text-[#736F6A]">{p.unit_label}</p>
                           </div>
-                        )}
-
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-[#736F6A]">
-                            {p.category}
-                          </p>
-                          <h3 className="truncate font-serif text-base text-[#1A1918]">
-                            {p.name}
-                          </h3>
-                          <p className="text-xs text-[#736F6A]">{p.unit_label}</p>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 flex items-center justify-between border-t border-[#F0ECE4] pt-3 text-xs">
-                        <div>
-                          <span className="text-[#736F6A]">Precio: </span>
-                          <span className="text-sm font-semibold text-[#1A1918]">
-                            {formatPrice(p.price)}
-                          </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="mt-3 flex items-center justify-between border-t border-[#1A1918]/8 pt-3 text-xs">
+                          <div>
+                            <span className="text-[#736F6A]">Precio: </span>
+                            <span className="text-sm font-semibold tabular-nums text-[#1A1918]">
+                              {formatPrice(p.price)}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => adjustStock(p, -1)}
+                              aria-label="Restar stock"
+                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span
+                              className={`min-w-14 text-center text-xs font-semibold tabular-nums ${
+                                p.stock <= 0
+                                  ? 'text-red-600'
+                                  : p.stock <= 5
+                                  ? 'text-amber-700'
+                                  : 'text-[#1A1918]'
+                              }`}
+                            >
+                              {p.stock} packs
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => adjustStock(p, 1)}
+                              aria-label="Sumar stock"
+                              className="rounded-full border border-[#1A1918]/12 bg-white/90 p-1.5 text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex gap-2">
                           <button
                             type="button"
-                            onClick={() => adjustStock(p, -1)}
-                            aria-label="Restar stock"
-                            className="rounded-full border border-[#E2DDD4] bg-[#F8F7F4] p-1.5 text-[#1A1918] hover:border-[#1A1918]"
+                            onClick={() => openEditProduct(p)}
+                            className="flex-1 rounded-full border border-[#1A1918]/12 bg-white/90 py-2 text-xs font-medium text-[#1A1918] transition hover:border-[#1A1918]/35"
                           >
-                            <Minus className="h-3.5 w-3.5" />
+                            Editar
                           </button>
-                          <span
-                            className={`min-w-14 text-center text-xs font-semibold ${
-                              p.stock <= 0
-                                ? 'text-red-600'
-                                : p.stock <= 5
-                                ? 'text-amber-700'
-                                : 'text-[#1A1918]'
-                            }`}
-                          >
-                            {p.stock} packs
-                          </span>
                           <button
                             type="button"
-                            onClick={() => adjustStock(p, 1)}
-                            aria-label="Sumar stock"
-                            className="rounded-full border border-[#E2DDD4] bg-[#F8F7F4] p-1.5 text-[#1A1918] hover:border-[#1A1918]"
+                            disabled={isBusy}
+                            onClick={() => deleteProduct(p.id)}
+                            className="flex items-center justify-center gap-1 rounded-full border border-red-200/80 bg-red-50/70 px-4 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                           >
-                            <Plus className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Eliminar
                           </button>
                         </div>
                       </div>
-
-                      <div className="mt-3 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditProduct(p)}
-                          className="flex-1 rounded-full border border-[#E2DDD4] bg-[#F8F7F4] py-2 text-xs font-medium text-[#1A1918] hover:border-[#1A1918]"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteProduct(p.id)}
-                          className="flex items-center justify-center gap-1 rounded-full border border-red-200 bg-red-50/60 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Eliminar
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Escritorio: tabla completa */}
-                <div className="hidden overflow-hidden rounded-2xl border border-[#EAE4DA] bg-white md:block">
+                <div className={`hidden overflow-hidden md:block ${SURFACE_CARD}`}>
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#EAE4DA] bg-[#F8F7F4] text-xs uppercase tracking-wider text-[#736F6A]">
+                    <thead className="border-b border-[#1A1918]/8 bg-[#F8F7F4]/80 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
-                        <th className="px-4 py-3">Producto</th>
-                        <th className="px-4 py-3">Categoría</th>
-                        <th className="px-4 py-3">Precio</th>
-                        <th className="px-4 py-3">Stock (packs)</th>
-                        <th className="px-4 py-3 text-right">Acciones</th>
+                        <th className="px-4 py-3.5">Producto</th>
+                        <th className="px-4 py-3.5">Categoría</th>
+                        <th className="px-4 py-3.5">Precio</th>
+                        <th className="px-4 py-3.5">Stock (packs)</th>
+                        <th className="px-4 py-3.5 text-right">Acciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F0ECE4]">
-                      {products.map((p) => (
-                        <tr key={p.id}>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-3">
-                              {p.image_url ? (
-                                <img
-                                  src={p.image_url}
-                                  alt={p.name}
-                                  className="h-10 w-10 rounded-lg border border-[#EAE4DA] object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F8F7F4] text-[10px] text-[#736F6A]">
-                                  Sin foto
+                    <tbody className="divide-y divide-[#1A1918]/6">
+                      {filteredProducts.map((p) => {
+                        const isBusy = busyProductId === p.id;
+                        return (
+                          <tr key={p.id} className="transition hover:bg-white/70">
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-3">
+                                {p.image_url ? (
+                                  <img
+                                    src={p.image_url}
+                                    alt={p.name}
+                                    className="h-10 w-10 rounded-xl border border-[#1A1918]/10 object-cover shadow-2xs"
+                                  />
+                                ) : (
+                                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                                    Sin foto
+                                  </div>
+                                )}
+                                <div>
+                                  <div className="font-medium text-[#1A1918]">{p.name}</div>
+                                  <div className="text-xs text-[#736F6A]">{p.unit_label}</div>
                                 </div>
-                              )}
-                              <div>
-                                <div className="font-medium text-[#1A1918]">{p.name}</div>
-                                <div className="text-xs text-[#736F6A]">{p.unit_label}</div>
                               </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-xs text-[#736F6A]">{p.category}</td>
-                          <td className="px-4 py-3 font-medium text-[#1A1918]">
-                            {formatPrice(p.price)}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => adjustStock(p, -1)}
-                                className="rounded-full border border-[#E2DDD4] bg-[#F8F7F4] p-1 hover:border-[#1A1918]"
-                              >
-                                <Minus className="h-3 w-3" />
-                              </button>
-                              <span
-                                className={`min-w-8 text-center font-semibold ${
-                                  p.stock <= 0
-                                    ? 'text-red-600'
-                                    : p.stock <= 5
-                                    ? 'text-amber-700'
-                                    : 'text-[#1A1918]'
-                                }`}
-                              >
-                                {p.stock}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStock(p, 1)}
-                                className="rounded-full border border-[#E2DDD4] bg-[#F8F7F4] p-1 hover:border-[#1A1918]"
-                              >
-                                <Plus className="h-3 w-3" />
-                              </button>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <div className="flex justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => openEditProduct(p)}
-                                className="rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-2.5 py-1 text-xs hover:border-[#1A1918]"
-                              >
-                                Editar
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteProduct(p.id)}
-                                className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-[#736F6A]">{p.category}</td>
+                            <td className="px-4 py-3 font-medium tabular-nums text-[#1A1918]">
+                              {formatPrice(p.price)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => adjustStock(p, -1)}
+                                  className="rounded-full border border-[#1A1918]/12 bg-white/80 p-1 transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span
+                                  className={`min-w-8 text-center font-semibold tabular-nums ${
+                                    p.stock <= 0
+                                      ? 'text-red-600'
+                                      : p.stock <= 5
+                                      ? 'text-amber-700'
+                                      : 'text-[#1A1918]'
+                                  }`}
+                                >
+                                  {p.stock}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => adjustStock(p, 1)}
+                                  className="rounded-full border border-[#1A1918]/12 bg-white/80 p-1 transition hover:border-[#1A1918]/35 disabled:opacity-50"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditProduct(p)}
+                                  className="rounded-lg border border-[#1A1918]/12 bg-white/80 px-2.5 py-1 text-xs transition hover:border-[#1A1918]/35"
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => deleteProduct(p.id)}
+                                  className="rounded-lg border border-red-200/80 bg-red-50/50 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -682,16 +770,13 @@ export default function AdminPage() {
         {tab === 'pedidos' && (
           <div className="space-y-4">
             {orders.length === 0 ? (
-              <div className="rounded-2xl border border-[#EAE4DA] bg-white py-12 text-center text-sm text-[#736F6A]">
+              <div className={`${SURFACE_CARD} py-12 text-center text-sm text-[#736F6A]`}>
                 Todavía no hay pedidos registrados.
               </div>
             ) : (
               orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="rounded-2xl border border-[#EAE4DA] bg-white p-5 shadow-sm"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F0ECE4] pb-3">
+                <div key={order.id} className={`${SURFACE_CARD} p-5`}>
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1A1918]/8 pb-3">
                     <div>
                       <p className="font-serif text-lg text-[#1A1918]">
                         Pedido #{order.order_number} · {order.customer_name}
@@ -704,7 +789,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-base font-semibold text-[#1A1918]">
+                      <span className="text-base font-semibold tabular-nums text-[#1A1918]">
                         {formatPrice(order.total)}
                       </span>
                       <select
@@ -712,7 +797,7 @@ export default function AdminPage() {
                         onChange={(e) =>
                           updateOrderStatus(order, e.target.value as Order['status'])
                         }
-                        className="rounded-full border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-1 text-xs capitalize text-[#1A1918]"
+                        className="rounded-full border border-[#1A1918]/12 bg-white/90 px-3 py-1 text-xs capitalize text-[#1A1918]"
                       >
                         <option value="pendiente">Pendiente</option>
                         <option value="confirmado">Confirmado</option>
@@ -721,7 +806,7 @@ export default function AdminPage() {
                       </select>
                     </div>
                   </div>
-                  <ul className="mt-3 space-y-1 text-xs text-[#1A1918]">
+                  <ul className="mt-3 space-y-1 text-xs tabular-nums text-[#1A1918]">
                     {order.order_items?.map((item) => (
                       <li key={item.id}>
                         • {item.quantity}x {item.product_name} ({formatPrice(item.unit_price)})
@@ -729,7 +814,7 @@ export default function AdminPage() {
                     ))}
                   </ul>
                   {order.notes && (
-                    <p className="mt-2 rounded-lg bg-[#F8F7F4] px-3 py-2 text-xs text-[#736F6A]">
+                    <p className="mt-2 rounded-xl bg-[#1A1918]/5 px-3 py-2 text-xs text-[#736F6A]">
                       Notas: {order.notes}
                     </p>
                   )}
@@ -740,10 +825,7 @@ export default function AdminPage() {
         )}
 
         {tab === 'config' && (
-          <form
-            onSubmit={saveSettings}
-            className="max-w-lg space-y-4 rounded-2xl border border-[#EAE4DA] bg-white p-6"
-          >
+          <form onSubmit={saveSettings} className={`max-w-lg space-y-4 p-6 ${SURFACE_CARD}`}>
             <div>
               <label className="mb-1 block text-xs uppercase tracking-wider text-[#736F6A]">
                 WhatsApp (sin +, ej: 5493814012139)
@@ -751,7 +833,7 @@ export default function AdminPage() {
               <input
                 value={settings.whatsapp_number}
                 onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918]"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <div>
@@ -761,7 +843,7 @@ export default function AdminPage() {
               <input
                 value={settings.instagram}
                 onChange={(e) => setSettings({ ...settings, instagram: e.target.value })}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918]"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <div>
@@ -772,7 +854,7 @@ export default function AdminPage() {
                 value={settings.bank_alias || ''}
                 onChange={(e) => setSettings({ ...settings, bank_alias: e.target.value })}
                 placeholder="Ej: mariamedina.deco"
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918]"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <div>
@@ -782,12 +864,12 @@ export default function AdminPage() {
               <input
                 value={settings.bank_cbu || ''}
                 onChange={(e) => setSettings({ ...settings, bank_cbu: e.target.value })}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918]"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white hover:bg-[#32302D]"
+              className="flex items-center gap-2 rounded-full bg-[#1A1918] px-5 py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D]"
             >
               <Save className="h-4 w-4" />
               Guardar cambios
@@ -798,10 +880,10 @@ export default function AdminPage() {
 
       {/* Modal agregar/editar producto */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1918]/30 p-4 backdrop-blur-sm">
           <form
             onSubmit={saveProduct}
-            className="max-h-[90vh] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-[#EAE4DA] bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-white/70 bg-white/92 p-6 shadow-[0_24px_60px_-15px_rgba(26,25,24,0.35)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl text-[#1A1918]">
@@ -810,7 +892,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-full p-1 text-[#736F6A] hover:bg-[#F8F7F4] hover:text-[#1A1918]"
+                className="rounded-full p-1 text-[#736F6A] transition hover:bg-[#1A1918]/5 hover:text-[#1A1918]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -823,7 +905,7 @@ export default function AdminPage() {
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 placeholder="Ej: Plato de sitio Línea Clásica"
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
 
@@ -832,7 +914,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setCategoryMenuOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-left text-sm text-[#1A1918] hover:border-[#1A1918]"
+                className={`flex w-full items-center justify-between text-left ${SURFACE_INPUT}`}
               >
                 <span className="truncate">
                   {categoryMode === 'custom'
@@ -847,7 +929,7 @@ export default function AdminPage() {
               </button>
 
               {categoryMenuOpen && (
-                <div className="absolute left-0 right-0 z-20 mt-1 overflow-hidden rounded-xl border border-[#E2DDD4] bg-white shadow-lg">
+                <div className="absolute left-0 right-0 z-20 mt-1.5 overflow-hidden rounded-xl border border-[#1A1918]/12 bg-white/95 shadow-[0_16px_36px_-12px_rgba(26,25,24,0.22)] backdrop-blur-lg">
                   {PRESET_CATEGORIES.map((preset) => {
                     const active = categoryMode === 'preset' && pCategory === preset;
                     return (
@@ -858,7 +940,7 @@ export default function AdminPage() {
                         className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs transition ${
                           active
                             ? 'bg-[#1A1918] font-medium text-white'
-                            : 'text-[#1A1918] hover:bg-[#F8F7F4]'
+                            : 'text-[#1A1918] hover:bg-[#1A1918]/5'
                         }`}
                       >
                         <span>{preset}</span>
@@ -869,10 +951,10 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={selectCustomCategory}
-                    className={`flex w-full items-center gap-1.5 border-t border-[#F0ECE4] px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                    className={`flex w-full items-center gap-1.5 border-t border-[#1A1918]/8 px-3.5 py-2.5 text-left text-xs font-medium transition ${
                       categoryMode === 'custom'
                         ? 'bg-[#1A1918] text-white'
-                        : 'bg-[#F8F7F4] text-[#1A1918] hover:bg-[#EFECE4]'
+                        : 'bg-[#F8F7F4]/80 text-[#1A1918] hover:bg-[#1A1918]/5'
                     }`}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -887,16 +969,14 @@ export default function AdminPage() {
                   value={pCategory}
                   onChange={(e) => setPCategory(e.target.value)}
                   placeholder="Escribí el nombre de la nueva categoría"
-                  className="mt-2 w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                  className={`mt-2 w-full ${SURFACE_INPUT}`}
                 />
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-[#736F6A]">
-                  Unidades por pack
-                </label>
+                <label className="mb-1 block text-xs text-[#736F6A]">Unidades por pack</label>
                 <input
                   type="number"
                   min={1}
@@ -905,7 +985,7 @@ export default function AdminPage() {
                   value={pPackQty}
                   onChange={(e) => setPPackQty(e.target.value)}
                   placeholder="Elegí o escribí"
-                  className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                  className={`w-full tabular-nums ${SURFACE_INPUT}`}
                 />
                 <datalist id="pack-qty-options">
                   {PACK_OPTIONS.map((n) => (
@@ -918,10 +998,10 @@ export default function AdminPage() {
                       key={presetQty}
                       type="button"
                       onClick={() => setPPackQty(String(presetQty))}
-                      className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                      className={`rounded-md border px-2 py-0.5 text-[11px] tabular-nums transition ${
                         Number(pPackQty) === presetQty
                           ? 'border-[#1A1918] bg-[#1A1918] text-white'
-                          : 'border-[#EAE4DA] bg-[#F8F7F4] text-[#736F6A] hover:text-[#1A1918]'
+                          : 'border-[#1A1918]/10 bg-white/70 text-[#736F6A] hover:text-[#1A1918]'
                       }`}
                     >
                       {presetQty === 1 ? '1u' : `x${presetQty}`}
@@ -937,7 +1017,7 @@ export default function AdminPage() {
                   required
                   value={pPrice}
                   onChange={(e) => setPPrice(e.target.value)}
-                  className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                  className={`w-full tabular-nums ${SURFACE_INPUT}`}
                 />
               </div>
             </div>
@@ -949,7 +1029,7 @@ export default function AdminPage() {
                 required
                 value={pStock}
                 onChange={(e) => setPStock(e.target.value)}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                className={`w-full tabular-nums ${SURFACE_INPUT}`}
               />
             </div>
 
@@ -960,14 +1040,14 @@ export default function AdminPage() {
                   <img
                     src={pImage}
                     alt="Vista previa"
-                    className="h-16 w-16 rounded-lg border border-[#EAE4DA] object-cover"
+                    className="h-16 w-16 rounded-xl border border-[#1A1918]/10 object-cover shadow-xs"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-[#E2DDD4] bg-[#F8F7F4] text-[10px] text-[#736F6A]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-[#1A1918]/20 bg-[#F8F7F4] text-[10px] text-[#736F6A]">
                     Sin foto
                   </div>
                 )}
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-xs font-medium text-[#1A1918] hover:border-[#1A1918]">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#1A1918]/12 bg-white/85 px-3 py-2 text-xs font-medium text-[#1A1918] shadow-2xs transition hover:border-[#1A1918]/35">
                   <Upload className="h-4 w-4" />
                   {uploading ? 'Subiendo...' : 'Subir foto'}
                   <input
@@ -1011,14 +1091,14 @@ export default function AdminPage() {
                 rows={3}
                 value={pDesc}
                 onChange={(e) => setPDesc(e.target.value)}
-                className="w-full rounded-lg border border-[#E2DDD4] bg-[#F8F7F4] px-3 py-2 text-sm text-[#1A1918] focus:border-[#1A1918] focus:bg-white focus:outline-none"
+                className={`w-full ${SURFACE_INPUT}`}
               />
             </div>
 
             <button
               type="submit"
               disabled={saving || uploading}
-              className="w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-wider text-white hover:bg-[#32302D] disabled:opacity-60"
+              className="w-full rounded-full bg-[#1A1918] py-2.5 text-xs uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(26,25,24,0.55)] transition hover:bg-[#32302D] disabled:opacity-60"
             >
               {saving ? 'Guardando...' : 'Guardar producto'}
             </button>
