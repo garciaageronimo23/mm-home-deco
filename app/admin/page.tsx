@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase, Product, Settings } from '@/lib/supabase';
 import {
@@ -15,6 +15,7 @@ import {
   Save,
   X,
   Upload,
+  ChevronDown,
 } from 'lucide-react';
 
 type OrderItem = {
@@ -105,6 +106,7 @@ export default function AdminPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [categoryMode, setCategoryMode] = useState<'preset' | 'custom'>('preset');
   const [pCategory, setPCategory] = useState<string>('Platos de sitio');
   const [pDesc, setPDesc] = useState<string>(getCategoryDescription('Platos de sitio'));
@@ -114,6 +116,18 @@ export default function AdminPage() {
   const [pImage, setPImage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const categoryMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (categoryMenuRef.current && !categoryMenuRef.current.contains(e.target as Node)) {
+        setCategoryMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -178,6 +192,7 @@ export default function AdminPage() {
     const defaultCategory = 'Platos de sitio';
     setEditingId(null);
     setPName('');
+    setCategoryMenuOpen(false);
     setCategoryMode('preset');
     setPCategory(defaultCategory);
     setPDesc(getCategoryDescription(defaultCategory));
@@ -193,6 +208,7 @@ export default function AdminPage() {
     const matchedPreset = matchPresetCategory(rawCategory);
     setEditingId(p.id);
     setPName(p.name);
+    setCategoryMenuOpen(false);
     if (matchedPreset) {
       setCategoryMode('preset');
       setPCategory(matchedPreset);
@@ -214,6 +230,7 @@ export default function AdminPage() {
     setCategoryMode('preset');
     setPCategory(preset);
     setPDesc(getCategoryDescription(preset));
+    setCategoryMenuOpen(false);
   };
 
   const selectCustomCategory = () => {
@@ -222,6 +239,7 @@ export default function AdminPage() {
       setPCategory('');
       setPDesc('');
     }
+    setCategoryMenuOpen(false);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -805,38 +823,59 @@ export default function AdminPage() {
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs text-[#6B5B4B]">Categoría</label>
-              <div className="grid grid-cols-2 gap-2">
-                {PRESET_CATEGORIES.map((preset) => {
-                  const active = categoryMode === 'preset' && pCategory === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => selectPresetCategory(preset)}
-                      className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
-                        active
-                          ? 'border-[#3A312A] bg-[#3A312A] text-[#FCF9F4]'
-                          : 'border-[#C9B9A3] bg-white text-[#3A312A] hover:border-[#3A312A]'
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={selectCustomCategory}
-                  className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
-                    categoryMode === 'custom'
-                      ? 'border-[#3A312A] bg-[#3A312A] text-[#FCF9F4]'
-                      : 'border-dashed border-[#8C7A68] bg-[#EFE7DB]/60 text-[#3A312A] hover:border-[#3A312A]'
+            <div className="relative" ref={categoryMenuRef}>
+              <label className="mb-1 block text-xs text-[#6B5B4B]">Categoría</label>
+              <button
+                type="button"
+                onClick={() => setCategoryMenuOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-lg border border-[#C9B9A3] bg-white px-3 py-2 text-left text-sm text-[#3A312A] hover:border-[#3A312A]"
+              >
+                <span className="truncate">
+                  {categoryMode === 'custom'
+                    ? pCategory || 'Nueva categoría...'
+                    : pCategory || 'Seleccionar categoría'}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[#6B5B4B] transition ${
+                    categoryMenuOpen ? 'rotate-180' : ''
                   }`}
-                >
-                  + Nueva categoría
-                </button>
-              </div>
+                />
+              </button>
+
+              {categoryMenuOpen && (
+                <div className="absolute left-0 right-0 z-20 mt-1 overflow-hidden rounded-xl border border-[#C9B9A3] bg-[#FCF9F4] shadow-lg">
+                  {PRESET_CATEGORIES.map((preset) => {
+                    const active = categoryMode === 'preset' && pCategory === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => selectPresetCategory(preset)}
+                        className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs transition ${
+                          active
+                            ? 'bg-[#3A312A] font-medium text-[#FCF9F4]'
+                            : 'text-[#3A312A] hover:bg-[#EFE7DB]'
+                        }`}
+                      >
+                        <span>{preset}</span>
+                        {active && <span className="text-[10px] uppercase">Activa</span>}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={selectCustomCategory}
+                    className={`flex w-full items-center gap-1.5 border-t border-dotted border-[#C9B9A3] px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                      categoryMode === 'custom'
+                        ? 'bg-[#3A312A] text-[#FCF9F4]'
+                        : 'bg-[#EFE7DB]/60 text-[#3A312A] hover:bg-[#EFE7DB]'
+                    }`}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Nueva categoría
+                  </button>
+                </div>
+              )}
 
               {categoryMode === 'custom' && (
                 <input
