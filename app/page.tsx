@@ -50,8 +50,6 @@ export default function HomePage() {
     bank_alias: '',
     bank_cbu: '',
   });
-  const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string>('TODAS');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -68,7 +66,6 @@ export default function HomePage() {
 
       if (prods) setProducts(prods);
       if (sets) setSettings(sets);
-      setLoading(false);
     };
 
     loadData();
@@ -81,22 +78,9 @@ export default function HomePage() {
       maximumFractionDigits: 0,
     }).format(n);
 
-  const availableCategories = useMemo(() => {
-    const base = ['TODAS', 'PLATOS DE SITIO', 'PORTACUBIERTOS', 'SERVILLETAS'];
-    const fromDb = products.map((p) => (p.category || '').toUpperCase()).filter(Boolean);
-    return Array.from(new Set([...base, ...fromDb]));
-  }, [products]);
-
   const featuredProducts = useMemo(() => {
     return products.filter((p) => p.stock > 0).slice(0, 3);
   }, [products]);
-
-  const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'TODAS') return products;
-    return products.filter(
-      (p) => (p.category || '').toUpperCase() === selectedCategory.toUpperCase()
-    );
-  }, [products, selectedCategory]);
 
   const addToCart = (product: Product) => {
     if (product.stock <= 0) return;
@@ -132,12 +116,6 @@ export default function HomePage() {
 
   const cartCount = cart.reduce((acc, i) => acc + i.quantity, 0);
   const cartTotal = cart.reduce((acc, i) => acc + i.product.price * i.quantity, 0);
-
-  const goToCategory = (cat: string) => {
-    setSelectedCategory(cat);
-    const el = document.getElementById('catalogo');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,33 +169,35 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-neutral-900">
+    <div className="min-h-screen bg-[#F7F2EA] text-[#3A312A]">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-dotted border-neutral-300 bg-[#FAF8F5]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-dotted border-[#C9B9A3] bg-[#F7F2EA]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dotted border-neutral-800 bg-white font-serif text-lg font-bold tracking-tight">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-lg font-bold tracking-tight text-[#3A312A]">
               M
             </div>
             <div className="leading-tight">
-              <p className="font-serif text-base tracking-wide">María Medina</p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+              <p className="font-serif text-base tracking-wide text-[#3A312A]">
+                María Medina
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6B5D]">
                 Home &amp; Deco
               </p>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-6 text-xs uppercase tracking-wider text-neutral-600 md:flex">
-            <a href="#categorias" className="transition hover:text-neutral-900">
+          <nav className="hidden items-center gap-6 text-xs uppercase tracking-wider text-[#6B5B4B] md:flex">
+            <a href="#categorias" className="transition hover:text-[#3A312A]">
               Categorías
             </a>
-            <a href="#destacados" className="transition hover:text-neutral-900">
+            <a href="#destacados" className="transition hover:text-[#3A312A]">
               Destacados
             </a>
-            <a href="#catalogo" className="transition hover:text-neutral-900">
+            <Link href="/catalogo" className="font-medium text-[#3A312A] transition hover:opacity-75">
               Catálogo
-            </a>
-            <a href="#como-comprar" className="transition hover:text-neutral-900">
+            </Link>
+            <a href="#como-comprar" className="transition hover:text-[#3A312A]">
               Cómo comprar
             </a>
           </nav>
@@ -225,12 +205,12 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="relative inline-flex items-center gap-2 rounded-full border border-neutral-900 bg-white px-4 py-2 text-xs font-medium uppercase tracking-wider text-neutral-900 transition hover:bg-neutral-900 hover:text-white"
+            className="relative inline-flex items-center gap-2 rounded-full border border-[#6B5B4B] bg-[#FCF9F4] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#3A312A] transition hover:bg-[#3A312A] hover:text-[#FCF9F4]"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span>Pedido</span>
             {cartCount > 0 && (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-emerald-700 px-1 text-[10px] font-semibold text-white">
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5B6B56] px-1 text-[10px] font-semibold text-white">
                 {cartCount}
               </span>
             )}
@@ -238,32 +218,32 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Editorial */}
-      <section className="relative overflow-hidden border-b border-dotted border-neutral-300 bg-[#F4EFE8]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 md:grid-cols-12 md:py-24">
+      {/* Hero Editorial con Logo en grande */}
+      <section className="relative overflow-hidden border-b border-dotted border-[#C9B9A3] bg-[#EFE7DB]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 md:grid-cols-12 md:py-24">
           <div className="md:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white/80 px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-neutral-600">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#C9B9A3] bg-[#FCF9F4] px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#6B5B4B]">
               <MapPin className="h-3 w-3" />
-              Tucumán · Envíos &amp; Retiros
+              Yerba Buena, Tucumán · Envíos &amp; Retiros
             </span>
 
-            <h1 className="mt-5 font-serif text-4xl leading-tight tracking-tight text-neutral-900 sm:text-5xl md:text-6xl">
-              Detalles que visten tu mesa con calidez.
+            <h1 className="mt-5 font-serif text-4xl leading-tight tracking-tight text-[#3A312A] sm:text-5xl md:text-6xl">
+              Elegancia y practicidad para cada ocasión.
             </h1>
 
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-neutral-600 sm:text-base">
-              Platos de sitio, portacubiertos y servilletas con diseños exclusivos para
-              transformar tus encuentros, celebraciones y comidas de todos los días.
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#6B5B4B] sm:text-base">
+              Platos de sitio, portacubiertos y servilletas descartables con diseños
+              exclusivos para vestir tu mesa con calidez y armonía.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#catalogo"
-                className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              <Link
+                href="/catalogo"
+                className="inline-flex items-center gap-2 rounded-full bg-[#3A312A] px-7 py-3.5 text-xs font-medium uppercase tracking-wider text-[#FCF9F4] transition hover:bg-[#52453A]"
               >
-                Ver catálogo
+                Ver catálogo completo
                 <ArrowRight className="h-3.5 w-3.5" />
-              </a>
+              </Link>
 
               <a
                 href={`https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(
@@ -271,137 +251,114 @@ export default function HomePage() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-neutral-900 bg-white px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-neutral-900 transition hover:bg-neutral-100"
+                className="inline-flex items-center gap-2 rounded-full border border-[#6B5B4B] bg-[#FCF9F4] px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-[#3A312A] transition hover:bg-[#E7DDD0]"
               >
-                <MessageCircle className="h-4 w-4 text-emerald-700" />
+                <MessageCircle className="h-4 w-4 text-[#5B6B56]" />
                 Consultar por WhatsApp
               </a>
             </div>
           </div>
 
-          <div className="md:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white p-3 shadow-sm">
-              <div className="aspect-square w-full overflow-hidden rounded-2xl bg-neutral-100">
-                {featuredProducts[0]?.image_url ? (
-                  <img
-                    src={featuredProducts[0].image_url}
-                    alt={featuredProducts[0].name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                    <span className="font-serif text-4xl text-neutral-300">M · H&amp;D</span>
-                    <p className="mt-2 text-xs uppercase tracking-[0.2em] text-neutral-400">
-                      Colección 2026
-                    </p>
-                  </div>
-                )}
+          {/* Logo Protagonista */}
+          <div className="flex justify-center md:col-span-5">
+            <div className="flex h-72 w-72 flex-col items-center justify-center rounded-full border border-dotted border-[#8C7A68] bg-[#FCF9F4] p-8 text-center shadow-sm sm:h-80 sm:w-80">
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#E2D6C5]">
+                <span className="font-serif text-6xl font-normal tracking-widest text-[#3A312A] sm:text-7xl">
+                  MM
+                </span>
+                <p className="mt-2 font-serif text-xl italic text-[#6B5B4B]">
+                  María Medina
+                </p>
+                <span className="my-3 h-px w-14 bg-[#C9B9A3]" />
+                <p className="text-[11px] uppercase tracking-[0.32em] text-[#7A6B5D]">
+                  Home &amp; Deco
+                </p>
               </div>
-              {featuredProducts[0] && (
-                <div className="flex items-center justify-between px-2 pb-1 pt-3">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">
-                      Destacado
-                    </p>
-                    <p className="font-serif text-base text-neutral-900">
-                      {featuredProducts[0].name}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/producto/${featuredProducts[0].id}`}
-                    className="rounded-full border border-neutral-300 px-3.5 py-1.5 text-[11px] font-medium text-neutral-800 transition hover:border-neutral-900 hover:bg-neutral-900 hover:text-white"
-                  >
-                    Ver
-                  </Link>
-                </div>
-              )}
             </div>
           </div>
         </div>
       </section>
 
       {/* Beneficios */}
-      <section className="border-b border-dotted border-neutral-300 bg-white">
+      <section className="border-b border-dotted border-[#C9B9A3] bg-[#FCF9F4]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-3">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4EFE8] text-neutral-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFE7DB] text-[#5B4D40]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3A312A]">
                 Estampas exclusivas
               </p>
-              <p className="text-xs text-neutral-500">Diseños cuidados en cada colección.</p>
+              <p className="text-xs text-[#7A6B5D]">Diseños cuidados en cada colección.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4EFE8] text-neutral-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFE7DB] text-[#5B4D40]">
               <Truck className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3A312A]">
                 Retiros y envíos
               </p>
-              <p className="text-xs text-neutral-500">Yerba Buena y San Miguel de Tucumán.</p>
+              <p className="text-xs text-[#7A6B5D]">Yerba Buena y San Miguel de Tucumán.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4EFE8] text-neutral-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFE7DB] text-[#5B4D40]">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3A312A]">
                 Atención directa
               </p>
-              <p className="text-xs text-neutral-500">Coordinás tu pedido por WhatsApp.</p>
+              <p className="text-xs text-[#7A6B5D]">Coordinás tu pedido por WhatsApp.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Categorías */}
-      <section id="categorias" className="mx-auto max-w-6xl px-4 py-14">
+      <section id="categorias" className="mx-auto max-w-6xl px-4 py-16">
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#7A6B5D]">
               Explorá por línea
             </p>
-            <h2 className="mt-1 font-serif text-3xl text-neutral-900">Categorías</h2>
+            <h2 className="mt-1 font-serif text-3xl text-[#3A312A]">Categorías</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => goToCategory('TODAS')}
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-neutral-600 transition hover:text-neutral-900"
+          <Link
+            href="/catalogo"
+            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-[#6B5B4B] transition hover:text-[#3A312A]"
           >
-            Ver todo
+            Ir al catálogo
             <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {CATEGORIES.map((cat) => (
-            <button
+            <Link
               key={cat.id}
-              type="button"
-              onClick={() => goToCategory(cat.id)}
-              className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-6 text-left transition hover:border-neutral-900 hover:shadow-sm"
+              href={`/catalogo?categoria=${encodeURIComponent(cat.id)}`}
+              className="group flex flex-col justify-between rounded-2xl border border-[#DDD0BE] bg-[#FCF9F4] p-7 text-left transition hover:border-[#8C7A68] hover:shadow-sm"
             >
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#9A8A79]">
                   Línea
                 </p>
-                <h3 className="mt-1 font-serif text-2xl text-neutral-900">{cat.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                <h3 className="mt-1 font-serif text-2xl text-[#3A312A]">{cat.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#6B5B4B]">
                   {cat.subtitle}
                 </p>
               </div>
-              <div className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-neutral-900">
+              <div className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#3A312A]">
                 Explorar
                 <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </section>
@@ -410,26 +367,36 @@ export default function HomePage() {
       {featuredProducts.length > 0 && (
         <section
           id="destacados"
-          className="border-y border-dotted border-neutral-300 bg-[#F4EFE8]/60 py-14"
+          className="border-y border-dotted border-[#C9B9A3] bg-[#EFE7DB]/70 py-16"
         >
           <div className="mx-auto max-w-6xl px-4">
-            <div className="mb-8">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">
-                Selección de la tienda
-              </p>
-              <h2 className="mt-1 font-serif text-3xl text-neutral-900">
-                Publicaciones destacadas
-              </h2>
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#7A6B5D]">
+                  Selección de la tienda
+                </p>
+                <h2 className="mt-1 font-serif text-3xl text-[#3A312A]">
+                  Publicaciones destacadas
+                </h2>
+              </div>
+
+              <Link
+                href="/catalogo"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3A312A] px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-[#FCF9F4] transition hover:bg-[#52453A]"
+              >
+                Ver todo el catálogo
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featuredProducts.map((product) => (
                 <article
                   key={`feat-${product.id}`}
-                  className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:shadow-md"
+                  className="group overflow-hidden rounded-2xl border border-[#DDD0BE] bg-[#FCF9F4] transition hover:shadow-md"
                 >
                   <Link href={`/producto/${product.id}`} className="block">
-                    <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
+                    <div className="relative aspect-square w-full overflow-hidden bg-[#EFE7DB]">
                       {product.image_url ? (
                         <img
                           src={product.image_url}
@@ -437,31 +404,31 @@ export default function HomePage() {
                           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center font-serif text-2xl text-neutral-300">
-                          M · H&amp;D
+                        <div className="flex h-full w-full items-center justify-center font-serif text-2xl text-[#C9B9A3]">
+                          MM · H&amp;D
                         </div>
                       )}
-                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-neutral-900 shadow-sm">
+                      <span className="absolute left-3 top-3 rounded-full bg-[#FCF9F4]/95 px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#3A312A] shadow-sm">
                         Destacado
                       </span>
                     </div>
                   </Link>
 
                   <div className="p-5">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#7A6B5D]">
                       {product.category}
                     </p>
                     <Link href={`/producto/${product.id}`}>
-                      <h3 className="mt-1 font-serif text-xl text-neutral-900 hover:underline">
+                      <h3 className="mt-1 font-serif text-xl text-[#3A312A] hover:underline">
                         {product.name}
                       </h3>
                     </Link>
 
                     <div className="mt-3 flex items-baseline justify-between">
-                      <span className="text-lg font-semibold">
+                      <span className="text-lg font-semibold text-[#3A312A]">
                         {formatPrice(product.price)}
                       </span>
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] text-neutral-600">
+                      <span className="rounded-full bg-[#EFE7DB] px-2.5 py-0.5 text-[11px] text-[#6B5B4B]">
                         {product.unit_label}
                       </span>
                     </div>
@@ -469,14 +436,14 @@ export default function HomePage() {
                     <div className="mt-4 flex gap-2">
                       <Link
                         href={`/producto/${product.id}`}
-                        className="flex-1 rounded-full border border-neutral-300 py-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-neutral-800 transition hover:border-neutral-900"
+                        className="flex-1 rounded-full border border-[#B8A690] py-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-[#3A312A] transition hover:border-[#3A312A]"
                       >
                         Ver detalle
                       </Link>
                       <button
                         type="button"
                         onClick={() => addToCart(product)}
-                        className="flex-1 rounded-full bg-neutral-900 py-2.5 text-[11px] font-medium uppercase tracking-wider text-white transition hover:bg-neutral-800"
+                        className="flex-1 rounded-full bg-[#3A312A] py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#FCF9F4] transition hover:bg-[#52453A]"
                       >
                         Agregar
                       </button>
@@ -489,163 +456,47 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Catálogo completo */}
-      <section id="catalogo" className="mx-auto max-w-6xl px-4 py-14">
-        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">
-              Elegí tus favoritos
-            </p>
-            <h2 className="mt-1 font-serif text-3xl text-neutral-900">Catálogo completo</h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {availableCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full border px-4 py-1.5 text-[11px] uppercase tracking-wider transition ${
-                  selectedCategory === cat
-                    ? 'border-neutral-900 bg-neutral-900 text-white'
-                    : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {loading ? (
-          <div className="py-20 text-center text-sm text-neutral-500">
-            Cargando catálogo...
-          </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-neutral-300 bg-white py-16 text-center">
-            <p className="font-serif text-xl text-neutral-800">
-              Próximamente en esta categoría
-            </p>
-            <p className="mt-1 text-xs text-neutral-500">
-              Todavía no hay productos cargados acá. Consultanos por WhatsApp.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((product) => {
-              const outOfStock = product.stock <= 0;
-              return (
-                <article
-                  key={product.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:shadow-md"
-                >
-                  <Link href={`/producto/${product.id}`} className="block">
-                    <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
-                      {product.image_url ? (
-                        <img
-                          src={product.image_url}
-                          alt={product.name}
-                          className="h-full w-full object-cover transition duration-300 hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center font-serif text-2xl text-neutral-300">
-                          M · H&amp;D
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">
-                      {product.category}
-                    </p>
-                    <Link href={`/producto/${product.id}`}>
-                      <h3 className="mt-1 font-serif text-xl text-neutral-900 hover:underline">
-                        {product.name}
-                      </h3>
-                    </Link>
-
-                    <div className="mt-3 flex items-baseline justify-between">
-                      <span className="text-lg font-semibold">
-                        {formatPrice(product.price)}
-                      </span>
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] text-neutral-600">
-                        {product.unit_label}
-                      </span>
-                    </div>
-
-                    <p
-                      className={`mt-2 text-xs font-medium ${
-                        outOfStock ? 'text-red-600' : 'text-emerald-700'
-                      }`}
-                    >
-                      {outOfStock ? 'Sin stock por el momento' : 'Disponible'}
-                    </p>
-
-                    <div className="mt-auto flex gap-2 pt-4">
-                      <Link
-                        href={`/producto/${product.id}`}
-                        className="flex-1 rounded-full border border-neutral-300 py-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-neutral-800 transition hover:border-neutral-900"
-                      >
-                        Ver detalle
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={outOfStock}
-                        onClick={() => addToCart(product)}
-                        className="flex-1 rounded-full bg-neutral-900 py-2.5 text-[11px] font-medium uppercase tracking-wider text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
-                      >
-                        {outOfStock ? 'Agotado' : 'Agregar'}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
       {/* Cómo comprar */}
       <section
         id="como-comprar"
-        className="border-t border-dotted border-neutral-300 bg-white py-14"
+        className="border-t border-dotted border-[#C9B9A3] bg-[#FCF9F4] py-16"
       >
         <div className="mx-auto max-w-6xl px-4">
           <div className="mb-10 text-center">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#7A6B5D]">
               Simple y rápido
             </p>
-            <h2 className="mt-1 font-serif text-3xl text-neutral-900">Cómo comprar</h2>
+            <h2 className="mt-1 font-serif text-3xl text-[#3A312A]">Cómo comprar</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-neutral-900 font-serif text-base">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#8C7A68] bg-[#EFE7DB] font-serif text-base text-[#3A312A]">
                 1
               </div>
-              <h3 className="mt-4 font-serif text-xl text-neutral-900">Elegí tus productos</h3>
-              <p className="mt-2 text-xs leading-relaxed text-neutral-600">
-                Recorré platos de sitio, portacubiertos y servilletas, y sumalos a tu pedido.
+              <h3 className="mt-4 font-serif text-xl text-[#3A312A]">Elegí tus productos</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B5B4B]">
+                Ingresá al catálogo, recorré platos de sitio, portacubiertos y servilletas, y
+                sumalos a tu pedido.
               </p>
             </div>
 
             <div className="text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-neutral-900 font-serif text-base">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#8C7A68] bg-[#EFE7DB] font-serif text-base text-[#3A312A]">
                 2
               </div>
-              <h3 className="mt-4 font-serif text-xl text-neutral-900">Enviá por WhatsApp</h3>
-              <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+              <h3 className="mt-4 font-serif text-xl text-[#3A312A]">Enviá por WhatsApp</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B5B4B]">
                 El resumen se arma automático con cantidades y total estimado.
               </p>
             </div>
 
             <div className="text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-neutral-900 font-serif text-base">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#8C7A68] bg-[#EFE7DB] font-serif text-base text-[#3A312A]">
                 3
               </div>
-              <h3 className="mt-4 font-serif text-xl text-neutral-900">Coordinamos la entrega</h3>
-              <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+              <h3 className="mt-4 font-serif text-xl text-[#3A312A]">Coordinamos la entrega</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B5B4B]">
                 Retiro en Yerba Buena / San Miguel de Tucumán o envío a domicilio.
               </p>
             </div>
@@ -654,26 +505,26 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-dotted border-neutral-300 bg-[#FAF8F5] py-10">
+      <footer className="border-t border-dotted border-[#C9B9A3] bg-[#EFE7DB] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:text-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dotted border-neutral-800 bg-white font-serif text-base font-bold">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dotted border-[#6B5B4B] bg-[#FCF9F4] font-serif text-base font-bold text-[#3A312A]">
               M
             </div>
             <div className="leading-tight">
-              <p className="font-serif text-sm tracking-wide">María Medina</p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+              <p className="font-serif text-sm tracking-wide text-[#3A312A]">María Medina</p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A6B5D]">
                 Home &amp; Deco
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-5 text-xs text-neutral-600">
+          <div className="flex items-center gap-5 text-xs text-[#6B5B4B]">
             <a
               href={`https://instagram.com/${(settings.instagram || '').replace('@', '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition hover:text-neutral-900"
+              className="inline-flex items-center gap-1.5 transition hover:text-[#3A312A]"
             >
               <Camera className="h-4 w-4" />
               {settings.instagram}
@@ -682,14 +533,14 @@ export default function HomePage() {
               href={`https://wa.me/${settings.whatsapp_number}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition hover:text-neutral-900"
+              className="inline-flex items-center gap-1.5 transition hover:text-[#3A312A]"
             >
-              <MessageCircle className="h-4 w-4 text-emerald-700" />
+              <MessageCircle className="h-4 w-4 text-[#5B6B56]" />
               WhatsApp
             </a>
           </div>
 
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[#7A6B5D]">
             © 2026 María Medina Home &amp; Deco · Tucumán
           </p>
         </div>
@@ -697,14 +548,14 @@ export default function HomePage() {
 
       {/* Drawer del carrito */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
-          <div className="flex h-full w-full max-w-md flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
-              <h2 className="font-serif text-xl text-neutral-900">Tu pedido</h2>
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#3A312A]/40 backdrop-blur-[1px]">
+          <div className="flex h-full w-full max-w-md flex-col bg-[#FCF9F4] shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#DDD0BE] px-5 py-4">
+              <h2 className="font-serif text-xl text-[#3A312A]">Tu pedido</h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-full p-1.5 text-[#7A6B5D] hover:bg-[#EFE7DB] hover:text-[#3A312A]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -712,7 +563,7 @@ export default function HomePage() {
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {cart.length === 0 ? (
-                <p className="py-12 text-center text-sm text-neutral-500">
+                <p className="py-12 text-center text-sm text-[#7A6B5D]">
                   Todavía no agregaste productos a tu pedido.
                 </p>
               ) : (
@@ -720,9 +571,9 @@ export default function HomePage() {
                   {cart.map((item) => (
                     <div
                       key={item.product.id}
-                      className="flex gap-3 rounded-xl border border-neutral-200 p-3"
+                      className="flex gap-3 rounded-xl border border-[#DDD0BE] bg-white p-3"
                     >
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#EFE7DB]">
                         {item.product.image_url && (
                           <img
                             src={item.product.image_url}
@@ -734,28 +585,28 @@ export default function HomePage() {
                       <div className="flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-serif text-sm text-neutral-900">
+                            <p className="font-serif text-sm text-[#3A312A]">
                               {item.product.name}
                             </p>
-                            <p className="text-[11px] text-neutral-500">
+                            <p className="text-[11px] text-[#7A6B5D]">
                               {item.product.unit_label}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.product.id)}
-                            className="text-neutral-400 hover:text-red-600"
+                            className="text-[#9A8A79] hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
 
                         <div className="mt-2 flex items-center justify-between">
-                          <div className="flex items-center rounded-full border border-neutral-300">
+                          <div className="flex items-center rounded-full border border-[#C9B9A3]">
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.product.id, -1)}
-                              className="p-1 text-neutral-600 hover:text-neutral-900"
+                              className="p-1 text-[#6B5B4B] hover:text-[#3A312A]"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
@@ -765,12 +616,12 @@ export default function HomePage() {
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.product.id, 1)}
-                              className="p-1 text-neutral-600 hover:text-neutral-900"
+                              className="p-1 text-[#6B5B4B] hover:text-[#3A312A]"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <span className="text-sm font-semibold">
+                          <span className="text-sm font-semibold text-[#3A312A]">
                             {formatPrice(item.product.price * item.quantity)}
                           </span>
                         </div>
@@ -784,11 +635,13 @@ export default function HomePage() {
             {cart.length > 0 && (
               <form
                 onSubmit={handleCheckout}
-                className="space-y-3 border-t border-neutral-200 bg-[#FAF8F5] p-5"
+                className="space-y-3 border-t border-[#DDD0BE] bg-[#EFE7DB] p-5"
               >
                 <div className="flex items-baseline justify-between text-sm">
-                  <span className="text-neutral-600">Total estimado</span>
-                  <span className="text-lg font-semibold">{formatPrice(cartTotal)}</span>
+                  <span className="text-[#6B5B4B]">Total estimado</span>
+                  <span className="text-lg font-semibold text-[#3A312A]">
+                    {formatPrice(cartTotal)}
+                  </span>
                 </div>
 
                 <input
@@ -796,7 +649,7 @@ export default function HomePage() {
                   placeholder="Tu nombre"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
+                  className="w-full rounded-lg border border-[#C9B9A3] bg-[#FCF9F4] px-3 py-2 text-sm outline-none focus:border-[#3A312A]"
                 />
 
                 <textarea
@@ -804,13 +657,13 @@ export default function HomePage() {
                   placeholder="Notas (ej: retiro en Yerba Buena, fecha del evento...)"
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
+                  className="w-full rounded-lg border border-[#C9B9A3] bg-[#FCF9F4] px-3 py-2 text-sm outline-none focus:border-[#3A312A]"
                 />
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-xs font-medium uppercase tracking-wider text-white transition hover:bg-emerald-800 disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5B6B56] px-4 py-3 text-xs font-medium uppercase tracking-wider text-white transition hover:bg-[#495745] disabled:opacity-60"
                 >
                   <MessageCircle className="h-4 w-4" />
                   {submitting ? 'Registrando pedido...' : 'Enviar pedido por WhatsApp'}
