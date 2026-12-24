@@ -10,9 +10,11 @@ import {
   Trash2,
   X,
   MessageCircle,
-  Sparkles,
   CheckCircle2,
   ShieldCheck,
+  Sparkles,
+  Layers,
+  Truck,
 } from 'lucide-react';
 
 type CartItem = {
@@ -20,16 +22,17 @@ type CartItem = {
   quantity: number;
 };
 
-const SURFACE_CARD =
-  'group relative overflow-hidden rounded-3xl border border-white/80 bg-white/78 backdrop-blur-xl shadow-[0_18px_44px_-18px_rgba(26,25,24,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-white hover:bg-white/95 hover:shadow-[0_28px_60px_-18px_rgba(26,25,24,0.32),inset_0_1px_0_rgba(255,255,255,1)]';
-
-const SURFACE_INPUT =
-  'rounded-xl border border-[#1A1918]/14 bg-white/80 px-3 py-2 text-sm text-[#1A1918] shadow-[inset_0_1px_2px_rgba(26,25,24,0.05)] backdrop-blur-sm transition-all duration-200 focus:border-[#1A1918]/45 focus:bg-white focus:shadow-[0_8px_24px_-12px_rgba(26,25,24,0.25)] focus:outline-none focus:ring-4 focus:ring-[#1A1918]/8';
+const NAV_CATEGORIES = [
+  { label: 'Platos de sitio', value: 'Platos de sitio' },
+  { label: 'Portacubiertos', value: 'Portacubiertos' },
+  { label: 'Servilletas', value: 'Servilletas' },
+];
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
+  const [logoBroken, setLogoBroken] = useState(false);
 
   const [settings, setSettings] = useState<Settings>({
     id: 1,
@@ -39,8 +42,8 @@ export default function HomePage() {
     bank_cbu: '',
   });
 
-  // Spotlight reactivo al mouse sobre el fondo claro
-  const [pointer, setPointer] = useState({ x: 50, y: 14, active: false });
+  // Halo crema/blanco reactivo al mouse
+  const [pointer, setPointer] = useState({ x: 50, y: 12, active: false });
 
   // Carrito y modales
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -92,7 +95,7 @@ export default function HomePage() {
   }, []);
 
   const categories = useMemo(() => {
-    const set = new Set<string>(['Todos']);
+    const set = new Set<string>(['Todos', 'Platos de sitio', 'Portacubiertos', 'Servilletas']);
     products.forEach((p) => {
       if (p.category) set.add(p.category);
     });
@@ -101,8 +104,17 @@ export default function HomePage() {
 
   const visibleProducts = useMemo(() => {
     if (selectedCategory === 'Todos') return products;
-    return products.filter((p) => p.category === selectedCategory);
+    const target = selectedCategory.toLowerCase();
+    return products.filter((p) => (p.category || '').toLowerCase() === target);
   }, [products, selectedCategory]);
+
+  const jumpToCategory = (category: string) => {
+    setSelectedCategory(category);
+    const el = document.getElementById('catalogo');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const formatPrice = (n: number) =>
     new Intl.NumberFormat('es-AR', {
@@ -232,54 +244,122 @@ export default function HomePage() {
 
   const cleanInstagram = (settings.instagram || '@mariamedina_homedeco').replace(/^@/, '');
 
+  const BrandLogo = ({ size = 'sm' }: { size?: 'sm' | 'lg' }) => {
+    if (!logoBroken) {
+      return (
+        <img
+          src="/logo.png"
+          alt="María Medina Home & Deco"
+          onError={() => setLogoBroken(true)}
+          className={
+            size === 'lg'
+              ? 'mx-auto h-20 w-20 rounded-full border border-[#D8CBB8] bg-[#FAF7F2] object-contain p-1.5 shadow-[0_14px_30px_-12px_rgba(43,38,35,0.28)]'
+              : 'h-10 w-10 shrink-0 rounded-full border border-[#D8CBB8] bg-[#FAF7F2] object-contain p-1 shadow-xs'
+          }
+        />
+      );
+    }
+
+    return (
+      <div
+        className={
+          size === 'lg'
+            ? 'mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[#D8CBB8] bg-[#FAF7F2] font-serif text-2xl text-[#2B2623] shadow-[0_14px_30px_-12px_rgba(43,38,35,0.28)]'
+            : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D8CBB8] bg-[#FAF7F2] font-serif text-sm text-[#2B2623] shadow-xs'
+        }
+      >
+        MM
+      </div>
+    );
+  };
+
   return (
     <div
+      id="inicio"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setPointer((prev) => ({ ...prev, active: false }))}
-      className="relative min-h-screen overflow-x-clip bg-[#F3F1ED] text-[#1A1918]"
+      className="relative min-h-screen overflow-x-clip bg-[#F5EFE6] text-[#2B2623]"
     >
-      {/* Fondo blanco translúcido animado que sigue al cursor */}
+      {/* Halo crema/blanco animado con el mouse */}
       <div
         className="pointer-events-none fixed inset-0 z-0 transition-all duration-300 ease-out"
         style={{
           background: pointer.active
-            ? `radial-gradient(780px circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.96), rgba(255,255,255,0.52) 38%, rgba(255,255,255,0.12) 72%)`
-            : 'radial-gradient(960px circle at 50% 0%, rgba(255,255,255,0.92), rgba(255,255,255,0.22) 65%, transparent)',
+            ? `radial-gradient(820px circle at ${pointer.x}% ${pointer.y}%, rgba(255,253,249,0.96), rgba(245,239,230,0.58) 42%, rgba(235,224,207,0.18) 76%)`
+            : 'radial-gradient(980px circle at 50% 0%, rgba(255,253,249,0.9), rgba(245,239,230,0.35) 65%, transparent)',
         }}
       />
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-white/80 bg-[#1A1918]/92 px-4 py-2.5 text-xs font-medium text-white shadow-[0_18px_40px_-10px_rgba(26,25,24,0.55)] backdrop-blur-md">
-          <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-[#E6DCCB] bg-[#2B2623]/95 px-4 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-[0_18px_40px_-10px_rgba(43,38,35,0.45)] backdrop-blur-md">
+          <CheckCircle2 className="h-4 w-4 text-[#D8CBB8]" />
           {toast}
         </div>
       )}
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/75 bg-white/72 backdrop-blur-xl shadow-[0_10px_30px_-16px_rgba(26,25,24,0.22)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5">
-          <a href="#catalogo" className="min-w-0">
-            <p className="truncate font-serif text-lg tracking-tight text-[#1A1918] sm:text-xl">
-              María Medina
-            </p>
-            <p className="truncate text-[10px] uppercase tracking-[0.26em] text-[#736F6A]">
-              Home &amp; Deco
-            </p>
+      {/* Barra superior fija siempre visible */}
+      <header className="sticky top-0 z-40 border-b border-[#DFD5C5]/90 bg-[#FAF7F2]/85 backdrop-blur-xl shadow-[0_10px_30px_-16px_rgba(43,38,35,0.22)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <a href="#inicio" className="flex min-w-0 items-center gap-2.5">
+            <BrandLogo size="sm" />
+            <div className="min-w-0">
+              <p className="truncate font-serif text-base leading-tight text-[#2B2623] sm:text-lg">
+                María Medina
+              </p>
+              <p className="truncate text-[9px] uppercase tracking-[0.24em] text-[#7A6F64]">
+                Home &amp; Deco
+              </p>
+            </div>
           </a>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          {/* Barra de navegación interna siempre accesible */}
+          <nav className="hidden items-center gap-1.5 md:flex">
+            <a
+              href="#catalogo"
+              onClick={() => setSelectedCategory('Todos')}
+              className={`rounded-full px-3 py-1.5 text-xs transition ${
+                selectedCategory === 'Todos'
+                  ? 'bg-[#2B2623] text-[#FAF7F2] shadow-xs'
+                  : 'text-[#6F655B] hover:bg-[#EFE7DA] hover:text-[#2B2623]'
+              }`}
+            >
+              Catálogo
+            </a>
+            {NAV_CATEGORIES.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => jumpToCategory(item.value)}
+                className={`rounded-full px-3 py-1.5 text-xs transition ${
+                  selectedCategory === item.value
+                    ? 'bg-[#2B2623] text-[#FAF7F2] shadow-xs'
+                    : 'text-[#6F655B] hover:bg-[#EFE7DA] hover:text-[#2B2623]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+            <a
+              href="#nosotros"
+              className="rounded-full px-3 py-1.5 text-xs text-[#6F655B] transition hover:bg-[#EFE7DA] hover:text-[#2B2623]"
+            >
+              Info
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
             <a
               href={`https://instagram.com/${cleanInstagram}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-[#1A1918]/12 bg-white/85 px-3 py-1.5 text-[11px] font-medium text-[#1A1918] shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:bg-white"
+              className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] px-3 py-1.5 text-[11px] font-medium text-[#2B2623] shadow-2xs transition hover:-translate-y-0.5 hover:bg-[#EFE7DA]"
             >
               IG
             </a>
             <Link
               href="/admin"
-              className="hidden items-center gap-1.5 rounded-full border border-[#1A1918]/12 bg-white/85 px-3.5 py-2 text-xs text-[#736F6A] shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#1A1918]/35 hover:text-[#1A1918] sm:flex"
+              className="hidden items-center gap-1.5 rounded-full border border-[#D8CBB8] bg-[#FAF7F2] px-3 py-1.5 text-xs text-[#6F655B] shadow-2xs transition hover:-translate-y-0.5 hover:text-[#2B2623] sm:flex"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Admin
@@ -287,54 +367,124 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="flex items-center gap-2 rounded-full bg-[#1A1918] px-4 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-[0_12px_28px_-10px_rgba(26,25,24,0.55)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D] active:scale-[0.98]"
+              className="flex items-center gap-2 rounded-full bg-[#2B2623] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#FAF7F2] shadow-[0_12px_26px_-10px_rgba(43,38,35,0.45)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#413A35] active:scale-[0.98]"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="tabular-nums">{cartCount}</span>
             </button>
-          </nav>
+          </div>
+        </div>
+
+        {/* Barra de categorías compacta en celular (siempre visible al scrollear) */}
+        <div className="flex gap-1.5 overflow-x-auto border-t border-[#E6DCCB]/80 bg-[#FAF7F2]/90 px-4 py-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => jumpToCategory('Todos')}
+            className={`shrink-0 rounded-full px-3 py-1 text-[11px] transition ${
+              selectedCategory === 'Todos'
+                ? 'bg-[#2B2623] text-[#FAF7F2]'
+                : 'bg-[#EFE7DA] text-[#6F655B]'
+            }`}
+          >
+            Todos
+          </button>
+          {NAV_CATEGORIES.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => jumpToCategory(item.value)}
+              className={`shrink-0 rounded-full px-3 py-1 text-[11px] transition ${
+                selectedCategory === item.value
+                  ? 'bg-[#2B2623] text-[#FAF7F2]'
+                  : 'bg-[#EFE7DA] text-[#6F655B]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+          <a
+            href="#nosotros"
+            className="shrink-0 rounded-full bg-[#EFE7DA] px-3 py-1 text-[11px] text-[#6F655B]"
+          >
+            Info
+          </a>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:py-14">
-        {/* Hero */}
-        <section className={`${SURFACE_CARD} mb-10 px-6 py-10 text-center sm:px-12 sm:py-14`}>
-          <div className="mx-auto max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#1A1918]/10 bg-white/80 px-3.5 py-1 text-[10px] uppercase tracking-[0.24em] text-[#736F6A] shadow-2xs">
-              <Sparkles className="h-3 w-3" />
-              Edición de mesa
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:py-12">
+        {/* Hero con logo y propuesta */}
+        <section className="group relative mb-8 overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/85 px-6 py-10 text-center shadow-[0_22px_50px_-20px_rgba(43,38,35,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_65px_-22px_rgba(43,38,35,0.3)] sm:px-12 sm:py-12">
+          <BrandLogo size="lg" />
+          <p className="mt-4 text-[10px] uppercase tracking-[0.28em] text-[#7A6F64]">
+            María Medina · Home &amp; Deco
+          </p>
+          <h1 className="mx-auto mt-2 max-w-2xl font-serif text-3xl tracking-tight text-[#2B2623] sm:text-5xl">
+            Mesa vestida con calma y diseño.
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#6F655B]">
+            Platos de sitio, portacubiertos y servilletas coordinadas para reuniones familiares,
+            celebraciones y eventos. Pedí por pack y coordiná directo por WhatsApp.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => jumpToCategory('Todos')}
+              className="rounded-full bg-[#2B2623] px-6 py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-[0_14px_30px_-10px_rgba(43,38,35,0.45)] transition hover:-translate-y-0.5 hover:bg-[#413A35]"
+            >
+              Ver catálogo
+            </button>
+            <a
+              href={`https://wa.me/${settings.whatsapp_number}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#D8CBB8] bg-white/80 px-6 py-3 text-xs font-medium uppercase tracking-widest text-[#2B2623] shadow-xs transition hover:-translate-y-0.5 hover:bg-white"
+            >
+              Consultar por WhatsApp
+            </a>
+          </div>
+        </section>
+
+        {/* Franja informativa */}
+        <section className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/80 px-5 py-4 shadow-[0_12px_28px_-16px_rgba(43,38,35,0.18)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/95">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#2B2623]">
+              <Layers className="h-4 w-4 text-[#7A6F64]" />
+              Papel obra 80 gr FSC
             </div>
-            <h1 className="font-serif text-3xl tracking-tight text-[#1A1918] sm:text-5xl">
-              Detalles que visten la mesa con calma.
-            </h1>
-            <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-[#736F6A] sm:text-base">
-              Platos de sitio, portacubiertos y servilletas con estampas cuidadas, pensados para
-              reuniones, celebraciones y el día a día.
+            <p className="mt-1 text-xs leading-relaxed text-[#6F655B]">
+              Presentación prolija y resistente, con estampas pensadas para combinar entre sí.
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#catalogo"
-                className="rounded-full bg-[#1A1918] px-6 py-3 text-xs font-medium uppercase tracking-widest text-white shadow-[0_14px_30px_-10px_rgba(26,25,24,0.6)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D]"
-              >
-                Explorar catálogo
-              </a>
-              <button
-                type="button"
-                onClick={() => setCartOpen(true)}
-                className="rounded-full border border-[#1A1918]/15 bg-white/85 px-6 py-3 text-xs font-medium uppercase tracking-widest text-[#1A1918] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white"
-              >
-                Ver pedido ({cartCount})
-              </button>
+          </div>
+          <div className="rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/80 px-5 py-4 shadow-[0_12px_28px_-16px_rgba(43,38,35,0.18)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/95">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#2B2623]">
+              <Sparkles className="h-4 w-4 text-[#7A6F64]" />
+              Packs flexibles
             </div>
+            <p className="mt-1 text-xs leading-relaxed text-[#6F655B]">
+              Comprá por unidad o packs armados según la cantidad de invitados de tu mesa.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/80 px-5 py-4 shadow-[0_12px_28px_-16px_rgba(43,38,35,0.18)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/95">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#2B2623]">
+              <Truck className="h-4 w-4 text-[#7A6F64]" />
+              Retiro o envío coordinado
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-[#6F655B]">
+              Confirmá tu pedido en segundos con stock actualizado y pago por transferencia o efectivo.
+            </p>
           </div>
         </section>
 
         {/* Catálogo */}
-        <section id="catalogo">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <section id="catalogo" className="scroll-mt-28">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-serif text-2xl text-[#1A1918] sm:text-3xl">Catálogo</h2>
-              <p className="text-xs text-[#736F6A]">Stock sincronizado en tiempo real</p>
+              <h2 className="font-serif text-2xl text-[#2B2623] sm:text-3xl">
+                {selectedCategory === 'Todos' ? 'Catálogo completo' : selectedCategory}
+              </h2>
+              <p className="text-xs text-[#7A6F6A]">
+                Tocá un diseño para ver su detalle y agregarlo al pedido
+              </p>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
@@ -345,8 +495,8 @@ export default function HomePage() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-full border px-3.5 py-1.5 text-xs transition duration-200 hover:-translate-y-0.5 ${
                     selectedCategory === cat
-                      ? 'border-[#1A1918] bg-[#1A1918] text-white shadow-[0_10px_22px_-10px_rgba(26,25,24,0.5)]'
-                      : 'border-white/80 bg-white/75 text-[#736F6A] shadow-xs backdrop-blur-md hover:bg-white hover:text-[#1A1918]'
+                      ? 'border-[#2B2623] bg-[#2B2623] text-[#FAF7F2] shadow-sm'
+                      : 'border-[#DFD5C5] bg-[#FAF7F2]/85 text-[#6F655B] hover:bg-white hover:text-[#2B2623]'
                   }`}
                 >
                   {cat}
@@ -356,85 +506,100 @@ export default function HomePage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-88 animate-pulse rounded-3xl border border-white/70 bg-white/70 shadow-md"
+                  className="h-80 animate-pulse rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/80"
                 />
               ))}
             </div>
           ) : visibleProducts.length === 0 ? (
-            <div className={`${SURFACE_CARD} py-14 text-center text-sm text-[#736F6A]`}>
+            <div className="rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/85 py-14 text-center text-sm text-[#6F655B]">
               No hay productos disponibles en esta categoría por el momento.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visibleProducts.map((product) => {
                 const outOfStock = product.stock <= 0;
                 const lowStock = product.stock > 0 && product.stock <= 5;
                 return (
-                  <article key={product.id} className={`${SURFACE_CARD} flex flex-col`}>
+                  <article
+                    key={product.id}
+                    className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/90 shadow-[0_18px_42px_-18px_rgba(43,38,35,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#CBBBA3] hover:bg-white hover:shadow-[0_28px_58px_-18px_rgba(43,38,35,0.32)]"
+                  >
+                    {/* Pestaña / etiqueta flotante del pack */}
+                    <div className="flex items-center justify-between gap-2 border-b border-[#EAE1D3] bg-[#EFE7DA]/75 px-4 py-2.5">
+                      <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6F655B]">
+                        {product.category}
+                      </span>
+                      <span className="rounded-full border border-[#D4C5AE] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623] shadow-2xs">
+                        {product.unit_label}
+                      </span>
+                    </div>
+
+                    {/* Imagen completa sin recorte */}
                     <button
                       type="button"
                       onClick={() => setDetailProduct(product)}
-                      className="relative aspect-[4/3] w-full overflow-hidden bg-[#1A1918]/5 text-left"
+                      className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-[#F5EFE6]/70 p-4 text-left"
                     >
                       {product.image_url ? (
                         <img
                           src={product.image_url}
                           alt={product.name}
-                          className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
+                          className="h-full w-full object-contain transition duration-500 ease-out group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-[#736F6A]">
+                        <div className="flex h-full w-full items-center justify-center text-xs text-[#7A6F64]">
                           Sin foto
                         </div>
                       )}
-                      <div className="absolute right-3 top-3">
-                        {outOfStock ? (
-                          <span className="rounded-full border border-red-200/80 bg-white/90 px-2.5 py-1 text-[10px] font-medium text-red-700 shadow-sm backdrop-blur-md">
-                            Sin stock
-                          </span>
-                        ) : lowStock ? (
-                          <span className="rounded-full border border-amber-200/80 bg-white/90 px-2.5 py-1 text-[10px] font-medium text-amber-800 shadow-sm backdrop-blur-md">
-                            Últimos {product.stock}
-                          </span>
-                        ) : null}
-                      </div>
+
+                      {(outOfStock || lowStock) && (
+                        <span
+                          className={`absolute bottom-3 right-3 rounded-full border px-2.5 py-0.5 text-[10px] font-medium shadow-xs backdrop-blur-md ${
+                            outOfStock
+                              ? 'border-red-200 bg-red-50/95 text-red-700'
+                              : 'border-amber-200 bg-amber-50/95 text-amber-800'
+                          }`}
+                        >
+                          {outOfStock ? 'Sin stock' : `Últimos ${product.stock}`}
+                        </span>
+                      )}
                     </button>
 
-                    <div className="flex flex-1 flex-col justify-between p-5">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#736F6A]">
-                          {product.category} · {product.unit_label}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setDetailProduct(product)}
-                          className="mt-1 text-left font-serif text-xl text-[#1A1918] transition hover:opacity-75"
-                        >
-                          {product.name}
-                        </button>
-                        {product.description && (
-                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#736F6A]">
-                            {product.description}
-                          </p>
-                        )}
-                      </div>
+                    {/* Pie de tarjeta limpio (sin descripción) */}
+                    <div className="flex flex-1 flex-col justify-between border-t border-[#EAE1D3] bg-[#FAF7F2]/70 p-5">
+                      <button
+                        type="button"
+                        onClick={() => setDetailProduct(product)}
+                        className="text-left font-serif text-xl leading-snug text-[#2B2623] transition hover:opacity-75"
+                      >
+                        {product.name}
+                      </button>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-[#1A1918]/8 pt-4">
-                        <span className="text-lg font-semibold tabular-nums text-[#1A1918]">
+                      <div className="mt-4 flex items-center justify-between gap-2">
+                        <span className="text-lg font-semibold tabular-nums text-[#2B2623]">
                           {formatPrice(product.price)}
                         </span>
-                        <button
-                          type="button"
-                          disabled={outOfStock}
-                          onClick={() => addToCart(product)}
-                          className="rounded-full bg-[#1A1918] px-4 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-[0_10px_22px_-10px_rgba(26,25,24,0.55)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#32302D] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          {outOfStock ? 'Agotado' : 'Agregar'}
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailProduct(product)}
+                            className="rounded-full border border-[#D8CBB8] bg-white/85 px-3 py-1.5 text-[11px] font-medium text-[#2B2623] transition hover:bg-white"
+                          >
+                            Ver
+                          </button>
+                          <button
+                            type="button"
+                            disabled={outOfStock}
+                            onClick={() => addToCart(product)}
+                            className="rounded-full bg-[#2B2623] px-4 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#FAF7F2] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#413A35] disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            {outOfStock ? 'Agotado' : 'Agregar'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -443,28 +608,67 @@ export default function HomePage() {
             </div>
           )}
         </section>
+
+        {/* Bloque informativo / Nosotros */}
+        <section
+          id="nosotros"
+          className="mt-14 scroll-mt-28 rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/85 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:p-10"
+        >
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="md:col-span-2">
+              <p className="text-[10px] uppercase tracking-[0.26em] text-[#7A6F64]">
+                Sobre la marca
+              </p>
+              <h3 className="mt-1.5 font-serif text-2xl text-[#2B2623]">
+                Cómo pedir en María Medina Home &amp; Deco
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#6F655B]">
+                Elegí tus líneas desde la barra superior o el catálogo, abrí cada producto para ver
+                su descripción completa y sumá los packs que necesites. Al confirmar, el pedido se
+                registra con control de stock y abre WhatsApp con el detalle listo para coordinar
+                retiro o envío.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#DFD5C5] bg-[#EFE7DA]/70 p-5 text-xs text-[#2B2623]">
+              <p className="font-semibold uppercase tracking-wider text-[#6F655B]">Contacto</p>
+              <p className="mt-2 font-medium">Instagram: @{cleanInstagram}</p>
+              {settings.bank_alias && (
+                <p className="mt-1 text-[#6F655B]">Alias: {settings.bank_alias}</p>
+              )}
+              <a
+                href={`https://wa.me/${settings.whatsapp_number}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#2B2623] px-4 py-2 text-[11px] font-medium text-[#FAF7F2] transition hover:bg-[#413A35]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Escribir por WhatsApp
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 mt-14 border-t border-white/75 bg-white/70 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[#736F6A] sm:flex-row">
-          <div>
-            <p className="font-serif text-base text-[#1A1918]">María Medina Home &amp; Deco</p>
-            <p className="mt-0.5">@{cleanInstagram}</p>
-          </div>
+      <footer className="relative z-10 mt-10 border-t border-[#DFD5C5] bg-[#FAF7F2]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-[#6F655B] sm:flex-row">
           <div className="flex items-center gap-3">
+            <BrandLogo size="sm" />
+            <div>
+              <p className="font-serif text-base text-[#2B2623]">María Medina Home &amp; Deco</p>
+              <p>@{cleanInstagram}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
             <a
-              href={`https://wa.me/${settings.whatsapp_number}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-full border border-[#1A1918]/12 bg-white/85 px-4 py-2 text-[#1A1918] shadow-xs transition hover:-translate-y-0.5 hover:bg-white"
+              href="#inicio"
+              className="rounded-full border border-[#D8CBB8] bg-white/80 px-4 py-2 text-[#2B2623] transition hover:bg-white"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              WhatsApp
+              Subir
             </a>
             <Link
               href="/admin"
-              className="rounded-full border border-[#1A1918]/12 bg-white/85 px-4 py-2 text-[#1A1918] shadow-xs transition hover:-translate-y-0.5 hover:bg-white"
+              className="rounded-full border border-[#D8CBB8] bg-white/80 px-4 py-2 text-[#2B2623] transition hover:bg-white"
             >
               Panel Admin
             </Link>
@@ -472,46 +676,51 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Modal detalle de producto */}
+      {/* Modal detalle de producto (acá sí va la descripción completa + foto completa) */}
       {detailProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1918]/35 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/85 bg-white/94 shadow-[0_32px_76px_-18px_rgba(26,25,24,0.45)] backdrop-blur-2xl">
-            <div className="relative aspect-[4/3] w-full bg-[#1A1918]/5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2623]/40 p-4 backdrop-blur-md">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/96 shadow-[0_32px_76px_-18px_rgba(43,38,35,0.45)] backdrop-blur-2xl">
+            <div className="relative flex aspect-square w-full items-center justify-center bg-[#F5EFE6] p-6">
               {detailProduct.image_url ? (
                 <img
                   src={detailProduct.image_url}
                   alt={detailProduct.name}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-xs text-[#736F6A]">
+                <div className="flex h-full w-full items-center justify-center text-xs text-[#7A6F64]">
                   Sin foto
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => setDetailProduct(null)}
-                className="absolute right-3 top-3 rounded-full border border-white/80 bg-white/85 p-2 text-[#1A1918] shadow-md backdrop-blur-md transition hover:bg-white"
+                className="absolute right-3 top-3 rounded-full border border-[#D8CBB8] bg-[#FAF7F2]/95 p-2 text-[#2B2623] shadow-sm transition hover:bg-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-6">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#736F6A]">
-                {detailProduct.category} · {detailProduct.unit_label}
-              </p>
-              <h3 className="mt-1 font-serif text-2xl text-[#1A1918]">{detailProduct.name}</h3>
+            <div className="border-t border-[#EAE1D3] p-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#7A6F64]">
+                  {detailProduct.category}
+                </span>
+                <span className="rounded-full border border-[#D4C5AE] bg-[#EFE7DA] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2B2623]">
+                  {detailProduct.unit_label}
+                </span>
+              </div>
+              <h3 className="mt-2 font-serif text-2xl text-[#2B2623]">{detailProduct.name}</h3>
               {detailProduct.description && (
-                <p className="mt-2.5 text-sm leading-relaxed text-[#736F6A]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#6F655B]">
                   {detailProduct.description}
                 </p>
               )}
-              <div className="mt-6 flex items-center justify-between border-t border-[#1A1918]/8 pt-4">
+              <div className="mt-6 flex items-center justify-between border-t border-[#EAE1D3] pt-4">
                 <div>
-                  <span className="text-xl font-semibold tabular-nums text-[#1A1918]">
+                  <span className="text-xl font-semibold tabular-nums text-[#2B2623]">
                     {formatPrice(detailProduct.price)}
                   </span>
-                  <p className="text-[11px] text-[#736F6A]">
+                  <p className="text-[11px] text-[#7A6F64]">
                     {detailProduct.stock > 0
                       ? `${detailProduct.stock} packs disponibles`
                       : 'Sin stock'}
@@ -524,7 +733,7 @@ export default function HomePage() {
                     addToCart(detailProduct);
                     setDetailProduct(null);
                   }}
-                  className="rounded-full bg-[#1A1918] px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-white shadow-[0_12px_26px_-10px_rgba(26,25,24,0.55)] transition hover:-translate-y-0.5 hover:bg-[#32302D] disabled:opacity-40"
+                  className="rounded-full bg-[#2B2623] px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-[#FAF7F2] shadow-md transition hover:-translate-y-0.5 hover:bg-[#413A35] disabled:opacity-40"
                 >
                   Agregar al pedido
                 </button>
@@ -536,17 +745,17 @@ export default function HomePage() {
 
       {/* Drawer / Modal de carrito y checkout */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#1A1918]/35 backdrop-blur-md">
-          <div className="flex h-full w-full max-w-md flex-col border-l border-white/85 bg-white/94 shadow-[0_32px_76px_-18px_rgba(26,25,24,0.45)] backdrop-blur-2xl">
-            <div className="flex items-center justify-between border-b border-[#1A1918]/8 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#2B2623]/40 backdrop-blur-md">
+          <div className="flex h-full w-full max-w-md flex-col border-l border-[#DFD5C5] bg-[#FAF7F2]/96 shadow-[0_32px_76px_-18px_rgba(43,38,35,0.45)] backdrop-blur-2xl">
+            <div className="flex items-center justify-between border-b border-[#EAE1D3] px-6 py-4">
               <div>
-                <h2 className="font-serif text-xl text-[#1A1918]">Tu pedido</h2>
-                <p className="text-[11px] text-[#736F6A]">{cartCount} items seleccionados</p>
+                <h2 className="font-serif text-xl text-[#2B2623]">Tu pedido</h2>
+                <p className="text-[11px] text-[#7A6F64]">{cartCount} items seleccionados</p>
               </div>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full p-1.5 text-[#736F6A] transition hover:bg-[#1A1918]/5 hover:text-[#1A1918]"
+                className="rounded-full p-1.5 text-[#6F655B] transition hover:bg-[#EFE7DA] hover:text-[#2B2623]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -554,14 +763,14 @@ export default function HomePage() {
 
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
               {lastOrderNumber && cart.length === 0 && (
-                <div className="rounded-2xl border border-[#1A1918]/10 bg-[#F3F1ED]/85 p-4 text-xs text-[#1A1918]">
+                <div className="rounded-2xl border border-[#D8CBB8] bg-[#EFE7DA] p-4 text-xs text-[#2B2623]">
                   Pedido <span className="font-semibold">#{lastOrderNumber}</span> registrado. Si no
-                  se abrió WhatsApp, podés coordinar desde el botón del pie.
+                  se abrió WhatsApp, podés coordinar desde el botón de contacto.
                 </div>
               )}
 
               {cart.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#736F6A]">
+                <p className="py-10 text-center text-sm text-[#7A6F64]">
                   Todavía no agregaste productos.
                 </p>
               ) : (
@@ -570,13 +779,13 @@ export default function HomePage() {
                     {cart.map(({ product, quantity }) => (
                       <div
                         key={product.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-[#1A1918]/8 bg-white/80 p-3 shadow-2xs"
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DCCB] bg-white/85 p-3 shadow-2xs"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-[#1A1918]">
+                          <p className="truncate text-sm font-medium text-[#2B2623]">
                             {product.name}
                           </p>
-                          <p className="text-[11px] tabular-nums text-[#736F6A]">
+                          <p className="text-[11px] tabular-nums text-[#7A6F64]">
                             {product.unit_label} · {formatPrice(product.price)} c/u
                           </p>
                         </div>
@@ -584,7 +793,7 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, -1)}
-                            className="rounded-full border border-[#1A1918]/12 bg-white p-1"
+                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -594,7 +803,7 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, 1)}
-                            className="rounded-full border border-[#1A1918]/12 bg-white p-1"
+                            className="rounded-full border border-[#D8CBB8] bg-[#FAF7F2] p-1"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
@@ -610,47 +819,47 @@ export default function HomePage() {
                     ))}
                   </div>
 
-                  <form onSubmit={handleCheckout} className="space-y-3 border-t border-[#1A1918]/8 pt-4">
+                  <form onSubmit={handleCheckout} className="space-y-3 border-t border-[#EAE1D3] pt-4">
                     <div>
-                      <label className="mb-1 block text-xs text-[#736F6A]">Nombre y apellido *</label>
+                      <label className="mb-1 block text-xs text-[#6F655B]">Nombre y apellido *</label>
                       <input
                         required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
-                        className={`w-full ${SURFACE_INPUT}`}
+                        className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs text-[#736F6A]">Teléfono / WhatsApp *</label>
+                      <label className="mb-1 block text-xs text-[#6F655B]">Teléfono / WhatsApp *</label>
                       <input
                         required
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
-                        className={`w-full ${SURFACE_INPUT}`}
+                        className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="mb-1 block text-xs text-[#736F6A]">Entrega</label>
+                        <label className="mb-1 block text-xs text-[#6F655B]">Entrega</label>
                         <select
                           value={deliveryMethod}
                           onChange={(e) =>
                             setDeliveryMethod(e.target.value as 'Retiro' | 'Envío')
                           }
-                          className={`w-full ${SURFACE_INPUT}`}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                         >
                           <option value="Retiro">Retiro</option>
                           <option value="Envío">Envío</option>
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-[#736F6A]">Pago</label>
+                        <label className="mb-1 block text-xs text-[#6F655B]">Pago</label>
                         <select
                           value={paymentMethod}
                           onChange={(e) =>
                             setPaymentMethod(e.target.value as 'Transferencia' | 'Efectivo')
                           }
-                          className={`w-full ${SURFACE_INPUT}`}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                         >
                           <option value="Transferencia">Transferencia</option>
                           <option value="Efectivo">Efectivo</option>
@@ -659,27 +868,27 @@ export default function HomePage() {
                     </div>
                     {deliveryMethod === 'Envío' && (
                       <div>
-                        <label className="mb-1 block text-xs text-[#736F6A]">Dirección *</label>
+                        <label className="mb-1 block text-xs text-[#6F655B]">Dirección *</label>
                         <input
                           required
                           value={deliveryAddress}
                           onChange={(e) => setDeliveryAddress(e.target.value)}
-                          className={`w-full ${SURFACE_INPUT}`}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                         />
                       </div>
                     )}
                     {paymentMethod === 'Transferencia' && settings.bank_alias && (
-                      <div className="rounded-xl border border-[#1A1918]/10 bg-[#F3F1ED]/85 px-3 py-2 text-xs text-[#1A1918]">
+                      <div className="rounded-xl border border-[#D8CBB8] bg-[#EFE7DA] px-3 py-2 text-xs text-[#2B2623]">
                         Alias: <span className="font-semibold">{settings.bank_alias}</span>
                       </div>
                     )}
                     <div>
-                      <label className="mb-1 block text-xs text-[#736F6A]">Notas</label>
+                      <label className="mb-1 block text-xs text-[#6F655B]">Notas</label>
                       <input
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Opcional"
-                        className={`w-full ${SURFACE_INPUT}`}
+                        className="w-full rounded-xl border border-[#D8CBB8] bg-white/85 px-3 py-2 text-sm text-[#2B2623] focus:border-[#2B2623] focus:outline-none"
                       />
                     </div>
 
@@ -691,7 +900,7 @@ export default function HomePage() {
                     <button
                       type="submit"
                       disabled={submittingOrder}
-                      className="w-full rounded-full bg-[#1A1918] py-3 text-xs font-medium uppercase tracking-widest text-white shadow-[0_14px_30px_-10px_rgba(26,25,24,0.6)] transition hover:-translate-y-0.5 hover:bg-[#32302D] disabled:opacity-60"
+                      className="w-full rounded-full bg-[#2B2623] py-3 text-xs font-medium uppercase tracking-widest text-[#FAF7F2] shadow-md transition hover:-translate-y-0.5 hover:bg-[#413A35] disabled:opacity-60"
                     >
                       {submittingOrder ? 'Enviando...' : 'Confirmar por WhatsApp'}
                     </button>
