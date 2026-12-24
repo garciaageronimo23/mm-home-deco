@@ -173,11 +173,11 @@ export default function HomePage() {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-dotted border-[#C9B9A3] bg-[#F7F2EA]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="María Medina Home & Deco"
-              className="h-11 w-11 rounded-full bg-white object-cover shadow-sm"
+              className="h-12 w-12 object-contain"
             />
             <div className="leading-tight">
               <p className="font-serif text-base tracking-wide text-[#3A312A]">
@@ -220,7 +220,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Editorial con Logo oficial en grande */}
+      {/* Hero Editorial con Logo oficial sin círculo blanco */}
       <section className="relative overflow-hidden border-b border-dotted border-[#C9B9A3] bg-[#EFE7DB]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 md:grid-cols-12 md:py-24">
           <div className="md:col-span-7">
@@ -261,15 +261,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Logo Oficial Protagonista */}
-          <div className="flex justify-center md:col-span-5">
-            <div className="flex h-72 w-72 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-sm sm:h-80 sm:w-80">
-              <img
-                src="/logo.png"
-                alt="Logo María Medina Home & Deco"
-                className="h-full w-full rounded-full object-contain"
-              />
-            </div>
+          {/* Logo Oficial Protagonista limpio y centrado */}
+          <div className="flex items-center justify-center md:col-span-5">
+            <img
+              src="/logo.png"
+              alt="Logo María Medina Home & Deco"
+              className="h-72 w-72 object-contain sm:h-80 sm:w-80 md:h-96 md:w-96"
+            />
           </div>
         </div>
       </section>
@@ -502,11 +500,11 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="border-t border-dotted border-[#C9B9A3] bg-[#EFE7DB] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:text-left">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="María Medina Home & Deco"
-              className="h-9 w-9 rounded-full bg-white object-cover"
+              className="h-10 w-10 object-contain"
             />
             <div className="leading-tight">
               <p className="font-serif text-sm tracking-wide text-[#3A312A]">María Medina</p>

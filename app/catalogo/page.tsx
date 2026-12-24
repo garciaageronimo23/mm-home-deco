@@ -170,11 +170,11 @@ function CatalogoContent() {
       {/* Header igual al de la página principal */}
       <header className="sticky top-0 z-30 border-b border-dotted border-[#C9B9A3] bg-[#F7F2EA]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="María Medina Home & Deco"
-              className="h-11 w-11 rounded-full bg-white object-cover shadow-sm"
+              className="h-12 w-12 object-contain"
             />
             <div className="leading-tight">
               <p className="font-serif text-base tracking-wide text-[#3A312A]">
@@ -337,11 +337,11 @@ function CatalogoContent() {
       {/* Footer */}
       <footer className="mt-12 border-t border-dotted border-[#C9B9A3] bg-[#EFE7DB] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:text-left">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="María Medina Home & Deco"
-              className="h-9 w-9 rounded-full bg-white object-cover"
+              className="h-10 w-10 object-contain"
             />
             <div className="leading-tight">
               <p className="font-serif text-sm tracking-wide text-[#3A312A]">María Medina</p>
