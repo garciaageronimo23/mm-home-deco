@@ -94,10 +94,10 @@ const getCategoryDescription = (category: string) => {
 };
 
 const SURFACE_CARD =
-  'rounded-2xl border border-black/[0.06] bg-white';
+  'rounded-2xl border border-black/[0.06] bg-white/75 backdrop-blur-xl ring-1 ring-inset ring-white/60';
 
 const SURFACE_INPUT =
-  'rounded-lg border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] transition-colors focus:border-black focus:outline-none focus:ring-2 focus:ring-black/10';
+  'rounded-lg border border-black/[0.08] bg-white/80 px-3 py-2 text-sm text-[#1D1D1F] ring-1 ring-inset ring-white/60 transition-colors focus:border-black/10 focus:outline-none focus:ring-2 focus:ring-black/10';
 
 const NUMBER_INPUT_STEPPERS =
   '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
@@ -824,7 +824,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white text-[#1D1D1F]">
+    <div className="min-h-screen overflow-x-clip bg-[#F2F3F5] text-[#1D1D1F]">
 
       {/* Toast flotante */}
       {toast && (
@@ -845,7 +845,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-black/[0.06] bg-[#F5F5F7] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-black/[0.06] bg-[#F6F7F9]/80 backdrop-blur-xl ring-1 ring-inset ring-white/60 lg:flex">
         <div className="px-5 pb-8 pt-7">
           <p className="text-[15px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
             MM Home &amp; Deco
@@ -898,7 +898,7 @@ export default function AdminPage() {
       </aside>
 
       <div className="min-h-screen lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/75 backdrop-blur-xl ring-1 ring-inset ring-white/60 lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <Link
@@ -946,7 +946,7 @@ export default function AdminPage() {
 
         {tab === 'productos' && (
           <section className="space-y-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="flex flex-col gap-4 rounded-xl border border-black/[0.06] bg-white/75 p-4 backdrop-blur-xl ring-1 ring-inset ring-white/60 md:flex-row md:items-center">
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl font-semibold tracking-[-0.035em] text-[#1D1D1F]">
                   Productos
@@ -968,14 +968,14 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={openNewProduct}
-                className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-black/80"
+                className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-colors hover:bg-black/80"
               >
                 <Plus className="h-4 w-4" />
                 Nuevo producto
               </button>
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] border-y border-black/[0.06] lg:grid-cols-4 lg:divide-y-0">
+            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-[#F6F7F9]/80 backdrop-blur-xl ring-1 ring-inset ring-white/60 lg:grid-cols-4 lg:divide-y-0">
               <div className="px-4 py-4 lg:px-5">
                 <p className="text-xs text-[#86868B]">SKUs activos</p>
                 <p className="mt-2 text-2xl font-light tabular-nums tracking-[-0.03em]">
@@ -1071,10 +1071,10 @@ export default function AdminPage() {
                 type="button"
                 aria-expanded={bulkPanelOpen}
                 onClick={() => setBulkPanelOpen((open) => !open)}
-                className={`rounded-lg border px-3 py-2 text-[13px] transition-colors ${
+                className={`rounded-lg border px-3 py-2 text-[13px] ring-1 ring-inset ring-white/60 transition-colors ${
                   bulkPanelOpen
                     ? 'border-black/[0.14] bg-black/[0.04] text-[#1D1D1F]'
-                    : 'border-black/[0.08] text-[#6E6E73] hover:bg-black/[0.03] hover:text-[#1D1D1F]'
+                    : 'border-black/[0.08] bg-white/80 text-[#6E6E73] hover:bg-white/70 hover:text-[#1D1D1F]'
                 }`}
               >
                 Ajuste masivo
@@ -1203,7 +1203,7 @@ export default function AdminPage() {
                     return (
                       <article
                         key={product.id}
-                        className="border-b border-black/[0.05] py-4 last:border-0"
+                        className="rounded-xl border border-black/[0.06] bg-white/75 p-4 backdrop-blur-xl ring-1 ring-inset ring-white/60"
                       >
                         <div className="flex items-start gap-3">
                           <input
@@ -1292,7 +1292,7 @@ export default function AdminPage() {
                                 if (e.key === 'Enter') e.currentTarget.blur();
                               }}
                               aria-label={`Packs en stock de ${product.name}`}
-                              className={`w-16 ${NUMBER_INPUT_STEPPERS} rounded-md border border-black/[0.08] px-2 py-2 text-center text-sm tabular-nums focus:border-black focus:outline-none`}
+                              className={`w-16 ${NUMBER_INPUT_STEPPERS} rounded-md border border-black/[0.08] bg-white/80 px-2 py-2 text-center text-sm tabular-nums ring-1 ring-inset ring-white/60 focus:border-black/10 focus:outline-none focus:ring-2 focus:ring-black/10`}
                             />
                             <button
                               type="button"
@@ -1359,7 +1359,7 @@ export default function AdminPage() {
                       {sortedProducts.map((product) => {
                         const isBusy = busyProductIds.includes(product.id);
                         return (
-                          <tr key={product.id} className="transition-colors hover:bg-black/[0.015]">
+                          <tr key={product.id} className="transition-colors hover:bg-white/70">
                             <td className="px-4 py-3">
                               <input
                                 type="checkbox"
@@ -1442,7 +1442,7 @@ export default function AdminPage() {
                                     if (e.key === 'Enter') e.currentTarget.blur();
                                   }}
                                   aria-label={`Packs en stock de ${product.name}`}
-                                  className={`w-16 ${NUMBER_INPUT_STEPPERS} rounded-md border border-black/[0.08] px-2 py-1.5 text-center text-xs tabular-nums focus:border-black focus:outline-none`}
+                                  className={`w-16 ${NUMBER_INPUT_STEPPERS} rounded-md border border-black/[0.08] bg-white/80 px-2 py-1.5 text-center text-xs tabular-nums ring-1 ring-inset ring-white/60 focus:border-black/10 focus:outline-none focus:ring-2 focus:ring-black/10`}
                                 />
                                 <button
                                   type="button"
