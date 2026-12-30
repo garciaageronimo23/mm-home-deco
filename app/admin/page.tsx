@@ -816,7 +816,7 @@ export default function AdminPage() {
                                   e.currentTarget.blur();
                                 }
                               }}
-                              className="w-14 rounded-lg border border-[#1A1918]/12 bg-white/90 px-1.5 py-1 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
+                              className="w-14 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg border border-[#1A1918]/12 bg-white/90 px-1.5 py-1 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
                             />
                             <button
                               type="button"
@@ -854,88 +854,84 @@ export default function AdminPage() {
                 </div>
 
                 {/* Escritorio: tabla completa */}
-                <div className={`hidden overflow-hidden md:block ${SURFACE_CARD}`}>
-                  
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Categoría</label>
-            <select
-              value={bulkCategory}
-              onChange={(e) => setBulkCategory(e.target.value)}
-              className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
-            >
-              <option value="Platos de sitio">Platos de sitio</option>
-              <option value="Portacubiertos">Portacubiertos</option>
-              <option value="Servilletas">Servilletas</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Precio general ($)</label>
-            <input
-              type="number"
-              min="0"
-              placeholder="Ej: 45000"
-              value={bulkPrice}
-              onChange={(e) => setBulkPrice(e.target.value)}
-              className="w-40 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:border-neutral-900 focus:outline-none"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={applyBulkPrice}
-            disabled={bulkSaving || !bulkPrice}
-            className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
-          >
-            {bulkSaving ? "Aplicando..." : "Aplicar a toda la categoría"}
-          </button>
-        </div>
-        {bulkMsg && <p className="text-xs font-medium text-emerald-700">{bulkMsg}</p>}
-      </div>
+                <div className="mb-3 hidden space-y-3 md:block">
+                  <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4">
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-neutral-600">
+                          Categoría
+                        </label>
+                        <select
+                          value={bulkCategory}
+                          onChange={(e) => setBulkCategory(e.target.value)}
+                          className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                        >
+                          <option value="Platos de sitio">Platos de sitio</option>
+                          <option value="Portacubiertos">Portacubiertos</option>
+                          <option value="Servilletas">Servilletas</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-neutral-600">
+                          Precio general ($)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="Ej: 45000"
+                          value={bulkPrice}
+                          onChange={(e) => setBulkPrice(e.target.value)}
+                          className="w-40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={applyBulkPrice}
+                        disabled={bulkSaving || !bulkPrice}
+                        className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
+                      >
+                        {bulkSaving ? 'Aplicando...' : 'Aplicar a toda la categoría'}
+                      </button>
+                    </div>
+                    {bulkMsg && (
+                      <p className="text-xs font-medium text-emerald-700">{bulkMsg}</p>
+                    )}
+                  </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/90 bg-white px-4 py-3 shadow-xs">
-        <div className="flex items-center gap-2 text-xs text-neutral-500">
-          <span className="font-medium text-neutral-800">Ordenar por</span>
-          <select
-            data-sort-select="true"
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as any)}
-            className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-900 focus:border-neutral-900 focus:bg-white focus:outline-none"
-          >
-            <option value="oldest">Más antiguos (orden original)</option>
-            <option value="newest">Más recientes (últimos creados)</option>
-            <option value="name-asc">Nombre (A–Z)</option>
-            <option value="stock-desc">Mayor stock</option>
-            <option value="stock-asc">Menor stock</option>
-          </select>
-        </div>
-        <span className="text-[11px] text-neutral-400">El stock no reordena la tabla al editar</span>
-      </div>
-  
-      <div data-pro-toolbar="true" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1A1918]/12 bg-white px-3 py-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-[#1A1918]">Orden:</span>
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as any)}
-            className="rounded-lg border border-[#1A1918]/15 bg-[#F8F7F5] px-2.5 py-1 text-xs text-[#1A1918] focus:border-[#1A1918] focus:outline-none"
-          >
-            <option value="oldest">Más antiguos</option>
-            <option value="newest">Más recientes</option>
-            <option value="name-asc">Nombre A–Z</option>
-            <option value="stock-desc">Mayor stock</option>
-            <option value="stock-asc">Menor stock</option>
-          </select>
-        </div>
-        <button
-          type="button"
-          onClick={() => setStockUnlocked((v) => !v)}
-          className={`rounded-lg border px-3 py-1 text-[11px] font-medium transition ${stockUnlocked ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[#1A1918]/15 bg-[#F8F7F5] text-[#1A1918]"}`}
-        >
-          {stockUnlocked ? "Stock desbloqueado (tocar con cuidado)" : "Stock bloqueado · Desbloquear"}
-        </button>
-      </div>
-    <table className="w-full text-left text-sm">
+                  <div
+                    data-pro-toolbar="true"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1A1918]/12 bg-white px-3 py-2 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-[#1A1918]">Ordenar por</span>
+                      <select
+                        data-sort-select="true"
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value as any)}
+                        className="rounded-lg border border-[#1A1918]/15 bg-[#F8F7F5] px-2.5 py-1 text-xs text-[#1A1918] focus:border-[#1A1918] focus:outline-none"
+                      >
+                        <option value="oldest">Más antiguos (orden original)</option>
+                        <option value="newest">Más recientes (últimos creados)</option>
+                        <option value="name-asc">Nombre (A–Z)</option>
+                        <option value="stock-desc">Mayor stock</option>
+                        <option value="stock-asc">Menor stock</option>
+                      </select>
+                      <span className="text-[11px] text-neutral-400">
+                        El stock no reordena la tabla al editar
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStockUnlocked((v) => !v)}
+                      className={`rounded-lg border px-3 py-1 text-[11px] font-medium transition ${stockUnlocked ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-[#1A1918]/15 bg-[#F8F7F5] text-[#1A1918]'}`}
+                    >
+                      {stockUnlocked ? 'Modo edición' : 'Modo lectura'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`hidden overflow-hidden md:block ${SURFACE_CARD}`}>
+                  <table className="w-full text-left text-sm">
                     <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
                         <th className="px-3 py-2">Producto</th>
@@ -1008,7 +1004,7 @@ export default function AdminPage() {
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') e.currentTarget.blur();
                                   }}
-                                  className="w-14 rounded-lg border border-[#1A1918]/12 bg-white/85 px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
+                                  className="w-14 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg border border-[#1A1918]/12 bg-white/85 px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-[#1A1918] focus:border-[#1A1918]/40 focus:outline-none"
                                 />
                                 <button
                                   type="button"
@@ -1271,7 +1267,7 @@ export default function AdminPage() {
                   value={pPackQty}
                   onChange={(e) => setPPackQty(e.target.value)}
                   placeholder="Elegí o escribí"
-                  className={`w-full tabular-nums ${SURFACE_INPUT}`}
+                  className={`w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums ${SURFACE_INPUT}`}
                 />
                 <datalist id="pack-qty-options">
                   {PACK_OPTIONS.map((n) => (
@@ -1303,7 +1299,7 @@ export default function AdminPage() {
                   required
                   value={pPrice}
                   onChange={(e) => setPPrice(e.target.value)}
-                  className={`w-full tabular-nums ${SURFACE_INPUT}`}
+                  className={`w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums ${SURFACE_INPUT}`}
                 />
               </div>
             </div>
@@ -1315,7 +1311,7 @@ export default function AdminPage() {
                 required
                 value={pStock}
                 onChange={(e) => setPStock(e.target.value)}
-                className={`w-full tabular-nums ${SURFACE_INPUT}`}
+                className={`w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums ${SURFACE_INPUT}`}
               />
             </div>
 
