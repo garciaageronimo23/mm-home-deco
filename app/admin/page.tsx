@@ -479,7 +479,7 @@ export default function AdminPage() {
         </span>
       );
     }
-    if (stock <= 5) {Number(product.stock ?? 0) <= 0 ? <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">Sin stock</span> : null}
+    if (stock <= 5) {Number(products.stock ?? 0) <= 0 ? <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">Sin stock</span> : null}
     return (
       <span className="rounded-full border border-[#1A1918]/10 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-[#1A1918]">
         OK
