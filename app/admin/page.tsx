@@ -95,6 +95,36 @@ const SURFACE_INPUT =
 
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
+
+  const [bulkCategory, setBulkCategory] = useState<string>("Platos de sitio");
+  const [bulkPrice, setBulkPrice] = useState<string>("");
+  const [bulkSaving, setBulkSaving] = useState<boolean>(false);
+  const [bulkMsg, setBulkMsg] = useState<string>("");
+  const [editStock, setEditStock] = useState<number>(0);
+
+  async function applyBulkPrice() {
+    const parsed = Number(bulkPrice);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setBulkMsg("Ingresá un precio válido.");
+      return;
+    }
+    setBulkSaving(true);
+    setBulkMsg("");
+    const { error } = await supabase
+      .from("products")
+      .update({ price: parsed })
+      .eq("category", bulkCategory);
+    if (error) {
+      setBulkMsg("Error al actualizar: " + error.message);
+    } else {
+      setProducts((prev: any[]) =>
+        prev.map((p: any) => (p.category === bulkCategory ? { ...p, price: parsed } : p))
+      );
+      setBulkMsg(`Listo: ${bulkCategory} actualizado a ${parsed.toLocaleString("es-AR")}.`);
+      setBulkPrice("");
+    }
+    setBulkSaving(false);
+  }
   const [previewImage, setPreviewImage] = useState<{ src: string; name: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [email, setEmail] = useState('');
@@ -449,13 +479,7 @@ export default function AdminPage() {
         </span>
       );
     }
-    if (stock <= 5) {
-      return (
-        <span className="rounded-full border border-amber-200 bg-amber-50/90 px-2 py-0.5 text-[10px] font-medium text-amber-800">
-          Bajo
-        </span>
-      );
-    }
+    if (stock <= 5) {Number(product.stock ?? 0) <= 0 ? <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">Sin stock</span> : null}
     return (
       <span className="rounded-full border border-[#1A1918]/10 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-[#1A1918]">
         OK
@@ -807,7 +831,44 @@ export default function AdminPage() {
 
                 {/* Escritorio: tabla completa */}
                 <div className={`hidden overflow-hidden md:block ${SURFACE_CARD}`}>
-                  <table className="w-full text-left text-sm">
+                  
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Categoría</label>
+            <select
+              value={bulkCategory}
+              onChange={(e) => setBulkCategory(e.target.value)}
+              className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+            >
+              <option value="Platos de sitio">Platos de sitio</option>
+              <option value="Portacubiertos">Portacubiertos</option>
+              <option value="Servilletas">Servilletas</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Precio general ($)</label>
+            <input
+              type="number"
+              min="0"
+              placeholder="Ej: 45000"
+              value={bulkPrice}
+              onChange={(e) => setBulkPrice(e.target.value)}
+              className="w-40 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:border-neutral-900 focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={applyBulkPrice}
+            disabled={bulkSaving || !bulkPrice}
+            className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
+          >
+            {bulkSaving ? "Aplicando..." : "Aplicar a toda la categoría"}
+          </button>
+        </div>
+        {bulkMsg && <p className="text-xs font-medium text-emerald-700">{bulkMsg}</p>}
+      </div>
+<table className="w-full text-left text-sm">
                     <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
                         <th className="px-4 py-3.5">Producto</th>
@@ -823,7 +884,7 @@ export default function AdminPage() {
                         return (
                           <tr
                             key={p.id}
-                            className="transition-colors duration-200 hover:bg-white/85"
+                            className="transition-colors duration-200 hover:/85 ${idx % 2 === 0 ? "bg-white" : "bg-neutral-50/90"} border-b border-neutral-200 hover:bg-amber-50/40 transition-colors"
                           >
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
