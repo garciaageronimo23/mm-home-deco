@@ -884,7 +884,7 @@ export default function AdminPage() {
                         return (
                           <tr
                             key={p.id}
-                            className="transition-colors duration-200 hover:/85 ${idx % 2 === 0 ? "bg-white" : "bg-neutral-50/90"} border-b border-neutral-200 hover:bg-amber-50/40 transition-colors"
+                            className="transition-colors duration-200 hover:/85 odd:bg-white even:bg-neutral-50/90 border-b border-neutral-200 hover:bg-amber-50/40 transition-colors"
                           >
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
