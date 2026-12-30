@@ -266,14 +266,7 @@ export default function AdminPage() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-  const sortedProducts = [...filteredProducts].sort((a: any, b: any) => {
-    if (sortOrder === "newest") return Number(b.id ?? 0) - Number(a.id ?? 0);
-    if (sortOrder === "name-asc") return String(a.name ?? "").localeCompare(String(b.name ?? ""), "es");
-    if (sortOrder === "stock-desc") return Number(b.stock ?? 0) - Number(a.stock ?? 0);
-    if (sortOrder === "stock-asc") return Number(a.stock ?? 0) - Number(b.stock ?? 0);
-    return Number(a.id ?? 0) - Number(b.id ?? 0);
-  });
-    return products.filter((p) => {
+    const base = products.filter((p) => {
       const matchesCat = categoryFilter === 'Todas' || p.category === categoryFilter;
       if (!matchesCat) return false;
       if (!q) return true;
@@ -283,7 +276,14 @@ export default function AdminPage() {
         (p.unit_label || '').toLowerCase().includes(q)
       );
     });
-  }, [products, searchQuery, categoryFilter]);
+    return [...base].sort((a: any, b: any) => {
+      if (sortOrder === 'newest') return Number(b.id ?? 0) - Number(a.id ?? 0);
+      if (sortOrder === 'name-asc') return String(a.name ?? '').localeCompare(String(b.name ?? ''), 'es');
+      if (sortOrder === 'stock-desc') return Number(b.stock ?? 0) - Number(a.stock ?? 0);
+      if (sortOrder === 'stock-asc') return Number(a.stock ?? 0) - Number(b.stock ?? 0);
+      return Number(a.id ?? 0) - Number(b.id ?? 0);
+    });
+  }, [products, searchQuery, categoryFilter, sortOrder]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
