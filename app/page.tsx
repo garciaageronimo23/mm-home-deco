@@ -570,7 +570,7 @@ export default function HomePage() {
         {view === 'inicio' ? (
           <>
             {/* Hero con logo grande sin círculo detrás */}
-            <section className="group relative mb-8 overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 px-6 py-10 text-center shadow-[0_22px_50px_-20px_rgba(43,38,35,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_65px_-22px_rgba(43,38,35,0.3)] sm:px-12 sm:py-12">
+            <section className="group relative mb-8 overflow-hidden rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 px-6 py-10 text-center shadow-[0_22px_50px_-20px_rgba(43,38,35,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_65px_-22px_rgba(43,38,35,0.3)] sm:px-12 sm:py-12">
               <BrandLogo size="lg" />
               <p className="mt-4 text-[10px] uppercase tracking-[0.28em] text-[#7A6F64]">
                 María Medina · Home &amp; Deco
@@ -609,7 +609,7 @@ export default function HomePage() {
                   key={item.value}
                   type="button"
                   onClick={() => openCatalog(item.value)}
-                  className="group rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 text-left shadow-[0_14px_32px_-16px_rgba(43,38,35,0.2)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-18px_rgba(43,38,35,0.28)]"
+                  className="group rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-3.5 text-left shadow-[0_14px_32px_-16px_rgba(43,38,35,0.2)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-18px_rgba(43,38,35,0.28)]"
                 >
                   <div className="flex items-center justify-between">
                     <Sparkles className="h-4 w-4 text-[#7A6F64]" />
@@ -628,7 +628,7 @@ export default function HomePage() {
             {/* Lonja 1: Cómo comprar */}
             <section
               id="como-comprar"
-              className="mb-6 scroll-mt-28 rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:p-8"
+              className="mb-6 scroll-mt-28 rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-3.5 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:p-8"
             >
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <h3 className="font-serif text-3xl tracking-tight text-[#2B2623] sm:text-4xl">
@@ -709,7 +709,7 @@ export default function HomePage() {
             {/* Lonja 2: Contacto */}
             <section
               id="contacto"
-              className="scroll-mt-28 rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-6 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:px-8 sm:py-7"
+              className="scroll-mt-28 rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 p-3.5 shadow-[0_18px_44px_-20px_rgba(43,38,35,0.2)] backdrop-blur-xl sm:px-8 sm:py-7"
             >
               <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                 <div className="space-y-1">
@@ -748,7 +748,7 @@ export default function HomePage() {
         ) : (
           /* Vista dedicada de Catálogo */
           <section className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 px-5 py-4 shadow-sm backdrop-blur-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 px-5 py-4 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -787,26 +787,26 @@ export default function HomePage() {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div
                     key={n}
-                    className="h-80 animate-pulse rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/80"
+                    className="h-80 animate-pulse rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/80"
                   />
                 ))}
               </div>
             ) : visibleProducts.length === 0 ? (
-              <div className="rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/88 py-14 text-center text-sm text-[#6F655B]">
+              <div className="rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/88 py-14 text-center text-sm text-[#6F655B]">
                 No hay productos disponibles en esta categoría por el momento.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4">
                 {visibleProducts.map((product) => {
                   const outOfStock = product.stock <= 0;
                   return (
                     <article
                       key={product.id}
-                      className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#DFD5C5] bg-[#FAF7F2]/95 shadow-[0_20px_48px_-18px_rgba(43,38,35,0.26),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#CBBBA3] hover:shadow-[0_30px_64px_-18px_rgba(43,38,35,0.36)]"
+                      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/95 shadow-[0_20px_48px_-18px_rgba(43,38,35,0.26),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#CBBBA3] hover:shadow-[0_30px_64px_-18px_rgba(43,38,35,0.36)]"
                     >
                       <button
                         type="button"
@@ -919,14 +919,14 @@ export default function HomePage() {
       {detailProduct && (
         <div
           onClick={() => setDetailProduct(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2623]/35 p-4 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2623]/35 p-4 backdrop-blur-md sm:p-3.5"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="grid max-h-[92vh] w-full max-w-5xl grid-cols-1 gap-8 overflow-y-auto md:grid-cols-2 md:gap-10"
           >
             {/* Recuadro izquierdo: imagen completa sin recortar */}
-            <div className="modal-panel-left relative flex min-h-[380px] flex-col overflow-hidden rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] p-5 sm:min-h-[460px] sm:p-7">
+            <div className="modal-panel-left relative flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-[#D8CBB8] bg-[#FAF7F2] p-5 sm:min-h-[460px] sm:p-7">
               <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-[#FAF7F2]">
                 {detailProduct.image_url ? (
                   <img
@@ -946,7 +946,7 @@ export default function HomePage() {
             </div>
 
             {/* Recuadro derecho: información con más aire */}
-            <div className="modal-panel-right flex flex-col justify-between rounded-3xl border border-[#D8CBB8] bg-[#FAF7F2] p-7 sm:p-9">
+            <div className="modal-panel-right flex flex-col justify-between rounded-2xl border border-[#D8CBB8] bg-[#FAF7F2] p-7 sm:p-9">
               <div className="space-y-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1.5">

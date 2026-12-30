@@ -762,10 +762,10 @@ export default function AdminPage() {
                             <button type="button" onClick={() => setPreviewImage({ src: p.image_url, name: p.name })} className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-md" title="Ver imagen en grande"><img
                               src={p.image_url}
                               alt={p.name}
-                              className="h-10 w-10 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
+                              className="h-9 w-9 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
                             /></button>
                           ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                               Sin foto
                             </div>
                           )}
@@ -911,7 +911,31 @@ export default function AdminPage() {
         </div>
         <span className="text-[11px] text-neutral-400">El stock no reordena la tabla al editar</span>
       </div>
-  <table className="w-full text-left text-sm">
+  
+      <div data-pro-toolbar="true" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1A1918]/12 bg-white px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-[#1A1918]">Orden:</span>
+          <select
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as any)}
+            className="rounded-lg border border-[#1A1918]/15 bg-[#F8F7F5] px-2.5 py-1 text-xs text-[#1A1918] focus:border-[#1A1918] focus:outline-none"
+          >
+            <option value="oldest">Más antiguos</option>
+            <option value="newest">Más recientes</option>
+            <option value="name-asc">Nombre A–Z</option>
+            <option value="stock-desc">Mayor stock</option>
+            <option value="stock-asc">Menor stock</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStockUnlocked((v) => !v)}
+          className={`rounded-lg border px-3 py-1 text-[11px] font-medium transition ${stockUnlocked ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[#1A1918]/15 bg-[#F8F7F5] text-[#1A1918]"}`}
+        >
+          {stockUnlocked ? "Stock desbloqueado (tocar con cuidado)" : "Stock bloqueado · Desbloquear"}
+        </button>
+      </div>
+    <table className="w-full text-left text-sm">
                     <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
                         <th className="px-3 py-2">Producto</th>
@@ -929,7 +953,7 @@ export default function AdminPage() {
                             key={p.id}
                             className="transition-colors duration-200 hover:/85 odd:bg-white even:bg-neutral-50/90 border-b border-neutral-200 hover:bg-amber-50/40 transition-colors"
                           >
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-1.5 text-xs tabular-nums">
                               <div className="flex items-center gap-3">
                                 {p.image_url ? (
                                   <button type="button" onClick={() => setPreviewImage({ src: p.image_url, name: p.name })} className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-md" title="Ver imagen en grande"><img
@@ -948,16 +972,16 @@ export default function AdminPage() {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-xs text-[#736F6A]">
+                            <td className="px-4 py-1.5 text-xs tabular-nums text-xs text-[#736F6A]">
                               <div className="flex items-center gap-2">
                                 <span>{p.category}</span>
                                 {renderStockBadge(p.stock)}
                               </div>
                             </td>
-                            <td className="px-4 py-3 font-medium tabular-nums text-[#1A1918]">
+                            <td className="px-4 py-1.5 text-xs tabular-nums font-medium tabular-nums text-[#1A1918]">
                               {formatPrice(p.price)}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-1.5 text-xs tabular-nums">
                               <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -996,7 +1020,7 @@ export default function AdminPage() {
                                 </button>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-right">
+                            <td className="px-4 py-1.5 text-xs tabular-nums text-right">
                               <div className="flex justify-end gap-2">
                                 <button
                                   type="button"
