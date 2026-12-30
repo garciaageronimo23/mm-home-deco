@@ -97,6 +97,7 @@ export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
 
   const [bulkCategory, setBulkCategory] = useState<string>("Platos de sitio");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "name-asc" | "stock-desc" | "stock-asc">("oldest");
   const [bulkPrice, setBulkPrice] = useState<string>("");
   const [bulkSaving, setBulkSaving] = useState<boolean>(false);
   const [bulkMsg, setBulkMsg] = useState<string>("");
@@ -133,6 +134,13 @@ export default function AdminPage() {
 
   const [tab, setTab] = useState<'productos' | 'pedidos' | 'config'>('productos');
   const [products, setProducts] = useState<Product[]>([]);
+  const [editName, setEditName] = useState<string>("");
+  const [editCategory, setEditCategory] = useState<string>("Platos de sitio");
+  const [editPrice, setEditPrice] = useState<string>("0");
+  const [editImageUrl, setEditImageUrl] = useState<string>("");
+  const [editSaving, setEditSaving] = useState<boolean>(false);
+
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
@@ -258,6 +266,13 @@ export default function AdminPage() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+  const sortedProducts = [...filteredProducts].sort((a: any, b: any) => {
+    if (sortOrder === "newest") return Number(b.id ?? 0) - Number(a.id ?? 0);
+    if (sortOrder === "name-asc") return String(a.name ?? "").localeCompare(String(b.name ?? ""), "es");
+    if (sortOrder === "stock-desc") return Number(b.stock ?? 0) - Number(a.stock ?? 0);
+    if (sortOrder === "stock-asc") return Number(a.stock ?? 0) - Number(b.stock ?? 0);
+    return Number(a.id ?? 0) - Number(b.id ?? 0);
+  });
     return products.filter((p) => {
       const matchesCat = categoryFilter === 'Todas' || p.category === categoryFilter;
       if (!matchesCat) return false;
@@ -472,17 +487,10 @@ export default function AdminPage() {
   };
 
   const renderStockBadge = (stock: number) => {
-    if (stock <= 0) {
-      return (
-        <span className="rounded-full border border-red-200 bg-red-50/90 px-2 py-0.5 text-[10px] font-medium text-red-700">
-          Sin stock
-        </span>
-      );
-    }
-    if (stock <= 5) return null;
+    if (stock > 0) return null;
     return (
-      <span className="rounded-full border border-[#1A1918]/10 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-[#1A1918]">
-        OK
+      <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700">
+        Sin stock
       </span>
     );
   };
@@ -570,6 +578,13 @@ export default function AdminPage() {
     );
   }
 
+  const sortedProducts: Product[] = [...filteredProducts].sort((a: any, b: any) => {
+    if (sortOrder === "newest") return Number(b.id ?? 0) - Number(a.id ?? 0);
+    if (sortOrder === "name-asc") return String(a.name ?? "").localeCompare(String(b.name ?? ""), "es");
+    if (sortOrder === "stock-desc") return Number(b.stock ?? 0) - Number(a.stock ?? 0);
+    if (sortOrder === "stock-asc") return Number(a.stock ?? 0) - Number(b.stock ?? 0);
+    return Number(a.id ?? 0) - Number(b.id ?? 0);
+  });
   return (
     <div
       onPointerMove={handlePointerMove}
@@ -729,8 +744,15 @@ export default function AdminPage() {
               <>
                 {/* Celular: tarjetas apiladas sin scroll horizontal */}
                 <div className="space-y-3 md:hidden">
-                  {filteredProducts.map((p) => {
+                  {sortedProducts.map((p: Product) => {
                     const isBusy = busyProductId === p.id;
+  const sortedProducts: Product[] = [...filteredProducts].sort((a: any, b: any) => {
+    if (sortOrder === "newest") return Number(b.id ?? 0) - Number(a.id ?? 0);
+    if (sortOrder === "name-asc") return String(a.name ?? "").localeCompare(String(b.name ?? ""), "es");
+    if (sortOrder === "stock-desc") return Number(b.stock ?? 0) - Number(a.stock ?? 0);
+    if (sortOrder === "stock-asc") return Number(a.stock ?? 0) - Number(b.stock ?? 0);
+    return Number(a.id ?? 0) - Number(b.id ?? 0);
+  });
                     return (
                       <div key={p.id} className={`${SURFACE_CARD} p-4`}>
                         <div className="flex items-start gap-3">
@@ -868,7 +890,26 @@ export default function AdminPage() {
         </div>
         {bulkMsg && <p className="text-xs font-medium text-emerald-700">{bulkMsg}</p>}
       </div>
-<table className="w-full text-left text-sm">
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/90 bg-white px-4 py-3 shadow-xs">
+        <div className="flex items-center gap-2 text-xs text-neutral-500">
+          <span className="font-medium text-neutral-800">Ordenar por</span>
+          <select
+            data-sort-select="true"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as any)}
+            className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-900 focus:border-neutral-900 focus:bg-white focus:outline-none"
+          >
+            <option value="oldest">Más antiguos (orden original)</option>
+            <option value="newest">Más recientes (últimos creados)</option>
+            <option value="name-asc">Nombre (A–Z)</option>
+            <option value="stock-desc">Mayor stock</option>
+            <option value="stock-asc">Menor stock</option>
+          </select>
+        </div>
+        <span className="text-[11px] text-neutral-400">El stock no reordena la tabla al editar</span>
+      </div>
+  <table className="w-full text-left text-sm">
                     <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
                         <th className="px-4 py-3.5">Producto</th>
@@ -879,7 +920,7 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#1A1918]/6">
-                      {filteredProducts.map((p) => {
+                      {sortedProducts.map((p: Product) => {
                         const isBusy = busyProductId === p.id;
                         return (
                           <tr
@@ -1327,7 +1368,7 @@ export default function AdminPage() {
     
       {previewImage && (
         <div onClick={() => setPreviewImage(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-2xl">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-4">
               <p className="text-sm font-medium text-neutral-900">{previewImage.name}</p>
               <button type="button" onClick={() => setPreviewImage(null)} className="rounded-lg border px-3 py-1 text-xs text-neutral-700 hover:bg-neutral-100">Cerrar</button>
