@@ -491,7 +491,7 @@ export default function AdminPage() {
   const renderStockBadge = (stock: number) => {
     if (stock > 0) return null;
     return (
-      <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700">
+      <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700">
         Sin stock
       </span>
     );
@@ -524,8 +524,8 @@ export default function AdminPage() {
             background: `radial-gradient(640px circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.95), rgba(255,255,255,0.35) 45%, transparent 75%)`,
           }}
         />
-        <form onSubmit={handleLogin} className={`relative w-full max-w-sm p-8 ${SURFACE_CARD}`}>
-          <div className="mb-6 text-center">
+        <form onSubmit={handleLogin} className={`relative w-full max-w-sm p-5 ${SURFACE_CARD}`}>
+          <div className="mb-4 text-center">
             <h1 className="font-serif text-2xl text-[#1A1918]">Panel de Stock</h1>
             <p className="mt-1 text-xs uppercase tracking-widest text-[#736F6A]">
               María Medina Home &amp; Deco
@@ -612,7 +612,7 @@ export default function AdminPage() {
       )}
 
       <header className="sticky top-0 z-30 border-b border-white/70 bg-white/72 backdrop-blur-xl shadow-[0_10px_30px_-16px_rgba(26,25,24,0.22)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -635,7 +635,7 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-4">
         {/* Métricas rápidas */}
         <div className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-4">
           <div className={`${SURFACE_CARD} px-3.5 py-3.5 sm:px-5 sm:py-4`}>
@@ -659,7 +659,7 @@ export default function AdminPage() {
         </div>
 
         {/* Pestañas */}
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-4 flex flex-wrap gap-2">
           <button
             onClick={() => setTab('productos')}
             className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition duration-200 hover:-translate-y-0.5 ${
@@ -762,10 +762,10 @@ export default function AdminPage() {
                             <button type="button" onClick={() => setPreviewImage({ src: p.image_url, name: p.name })} className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-md" title="Ver imagen en grande"><img
                               src={p.image_url}
                               alt={p.name}
-                              className="h-14 w-14 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
+                              className="h-10 w-10 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
                             /></button>
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                               Sin foto
                             </div>
                           )}
@@ -914,11 +914,11 @@ export default function AdminPage() {
   <table className="w-full text-left text-sm">
                     <thead className="border-b border-[#1A1918]/8 bg-white/65 text-xs uppercase tracking-wider text-[#736F6A]">
                       <tr>
-                        <th className="px-4 py-3.5">Producto</th>
-                        <th className="px-4 py-3.5">Categoría</th>
-                        <th className="px-4 py-3.5">Precio</th>
-                        <th className="px-4 py-3.5">Stock (packs)</th>
-                        <th className="px-4 py-3.5 text-right">Acciones</th>
+                        <th className="px-3 py-2">Producto</th>
+                        <th className="px-3 py-2">Categoría</th>
+                        <th className="px-3 py-2">Precio</th>
+                        <th className="px-3 py-2">Stock (packs)</th>
+                        <th className="px-3 py-2 text-right">Acciones</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#1A1918]/6">
