@@ -1263,7 +1263,7 @@ export default function AdminPage() {
           </form>
         </div>
       )}
-    </div>
+    
       {previewImage && (
         <div onClick={() => setPreviewImage(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-2xl">
@@ -1275,6 +1275,8 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      </div>
+      
     
 );
 }
