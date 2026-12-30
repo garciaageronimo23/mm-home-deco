@@ -101,6 +101,8 @@ export default function AdminPage() {
   const [bulkPrice, setBulkPrice] = useState<string>("");
   const [bulkSaving, setBulkSaving] = useState<boolean>(false);
   const [bulkMsg, setBulkMsg] = useState<string>("");
+  const [stockUnlocked, setStockUnlocked] = useState<boolean>(false);
+  const [confirmBulkOpen, setConfirmBulkOpen] = useState<boolean>(false);
   const [editStock, setEditStock] = useState<number>(0);
 
   async function applyBulkPrice() {
@@ -1368,7 +1370,7 @@ export default function AdminPage() {
     
       {previewImage && (
         <div onClick={() => setPreviewImage(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
             <div className="mb-3 flex items-center justify-between gap-4">
               <p className="text-sm font-medium text-neutral-900">{previewImage.name}</p>
               <button type="button" onClick={() => setPreviewImage(null)} className="rounded-lg border px-3 py-1 text-xs text-neutral-700 hover:bg-neutral-100">Cerrar</button>
