@@ -95,6 +95,7 @@ const SURFACE_INPUT =
 
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
+  const [previewImage, setPreviewImage] = useState<{ src: string; name: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -142,6 +143,11 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPreviewImage(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(t);
@@ -170,7 +176,7 @@ export default function AdminPage() {
 
   const loadAll = async () => {
     const [{ data: prods, error: prodErr }, { data: ords }, { data: set }] = await Promise.all([
-      supabase.from('products').select('*').order('created_at', { ascending: false }),
+      supabase.from('products').select('*').order("id", { ascending: true }),
       supabase
         .from('orders')
         .select('*, order_items(*)')
@@ -705,11 +711,11 @@ export default function AdminPage() {
                       <div key={p.id} className={`${SURFACE_CARD} p-4`}>
                         <div className="flex items-start gap-3">
                           {p.image_url ? (
-                            <img
+                            <button type="button" onClick={() => setPreviewImage({ src: p.image_url, name: p.name })} className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-md" title="Ver imagen en grande"><img
                               src={p.image_url}
                               alt={p.name}
                               className="h-14 w-14 shrink-0 rounded-2xl border border-white/80 object-cover shadow-md transition duration-300 group-hover:scale-105"
-                            />
+                            /></button>
                           ) : (
                             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                               Sin foto
@@ -822,11 +828,11 @@ export default function AdminPage() {
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
                                 {p.image_url ? (
-                                  <img
+                                  <button type="button" onClick={() => setPreviewImage({ src: p.image_url, name: p.name })} className="group relative shrink-0 cursor-zoom-in overflow-hidden rounded-md" title="Ver imagen en grande"><img
                                     src={p.image_url}
                                     alt={p.name}
                                     className="h-11 w-11 rounded-xl border border-white/80 object-cover shadow-sm transition duration-300 group-hover:scale-105"
-                                  />
+                                  /></button>
                                 ) : (
                                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1A1918]/5 text-[10px] text-[#736F6A]">
                                     Sin foto
@@ -1258,5 +1264,17 @@ export default function AdminPage() {
         </div>
       )}
     </div>
+      {previewImage && (
+        <div onClick={() => setPreviewImage(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <p className="text-sm font-medium text-neutral-900">{previewImage.name}</p>
+              <button type="button" onClick={() => setPreviewImage(null)} className="rounded-lg border px-3 py-1 text-xs text-neutral-700 hover:bg-neutral-100">Cerrar</button>
+            </div>
+            <img src={previewImage.src} alt={previewImage.name} className="max-h-[75vh] w-full rounded-xl bg-neutral-50 object-contain" />
+          </div>
+        </div>
+      )}
+
   );
 }
